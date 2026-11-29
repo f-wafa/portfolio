@@ -71,6 +71,10 @@ const REPO_COPY: Record<string, string> = {
     "The site you are reading: design, content, and the WebGL hero all live in one repository.",
 };
 
+// Public repos that are not portfolio work: scratch builds and inside jokes.
+// The list on the site is generated from GitHub, so the exclusion lives here.
+const HIDDEN_REPOS = new Set(["impress-my-teacher"]);
+
 const FALLBACK_PROJECTS: Project[] = [
   {
     name: "code-to-snippet",
@@ -190,7 +194,13 @@ async function fetchSnapshot(): Promise<Snapshot> {
 
     const projects = sortProjects(
       repos
-        .filter((repo) => !repo.fork && !repo.archived && repo.name !== USERNAME)
+        .filter(
+          (repo) =>
+            !repo.fork &&
+            !repo.archived &&
+            repo.name !== USERNAME &&
+            !HIDDEN_REPOS.has(repo.name),
+        )
         .map(toProject),
     );
 

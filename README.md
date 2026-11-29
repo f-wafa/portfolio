@@ -4,8 +4,8 @@
 
 Personal site of **Faiz Syaiful Wafa**, a fullstack developer in training in Indonesia. One page, a CV, and a public trail of the work.
 
-- Live: [f-wafa-portfolio.vercel.app](https://f-wafa-portfolio.vercel.app)
-- CV: [/cv](https://f-wafa-portfolio.vercel.app/cv)
+- Live: [f-wafa.vercel.app](https://f-wafa.vercel.app)
+- CV: [/cv](https://f-wafa.vercel.app/cv)
 - Source: [github.com/f-wafa/portfolio](https://github.com/f-wafa/portfolio)
 
 ![Faiz Syaiful Wafa, I build web things by feel.](public/og.png)
@@ -52,7 +52,7 @@ Create `.env.local` from `.env.example` if you need either variable:
 # Optional. Raises the GitHub API limit from 60 to 5,000 requests per hour.
 GITHUB_TOKEN=
 
-# Optional. Defaults to https://f-wafa-portfolio.vercel.app
+# Optional. Defaults to https://f-wafa.vercel.app
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
