@@ -4,7 +4,7 @@
 
 Personal site of **Faiz Syaiful Wafa**, a fullstack developer in training in Indonesia. One page, a CV, and a public trail of the work.
 
-- Live: [f-wafa-portfolio.vercel.app](https://f-wafa.vercel.app)
+- Live: [f-wafa.vercel.app](https://f-wafa.vercel.app)
 - CV: [/cv](https://f-wafa.vercel.app/cv)
 - Links: [/links](https://f-wafa.vercel.app/links)
 - Source: [github.com/f-wafa/portfolio](https://github.com/f-wafa/portfolio)
