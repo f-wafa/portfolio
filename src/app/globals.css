@@ -13,6 +13,15 @@
   --accent-hover: #9c3112;
   --accent-contrast: #fdfbf6;
   --selection: #efd4c7;
+  /* Language chart: the dominant language takes the accent, the rest step
+     through muted earth tones so the donut stays one system, not a rainbow.
+     Every value clears 3:1 against the paper. */
+  --chart-1: #bc3d18;
+  --chart-2: #7a5c3e;
+  --chart-3: #4f6357;
+  --chart-4: #8a7347;
+  --chart-5: #5a5650;
+  --chart-6: #837c70;
 }
 
 .dark {
@@ -26,6 +35,12 @@
   --accent-hover: #ff9473;
   --accent-contrast: #0b0b0a;
   --selection: #4a2418;
+  --chart-1: #ff7a52;
+  --chart-2: #d3a273;
+  --chart-3: #9dbfae;
+  --chart-4: #c4ae7e;
+  --chart-5: #b3ada2;
+  --chart-6: #7a746a;
 }
 
 @theme inline {

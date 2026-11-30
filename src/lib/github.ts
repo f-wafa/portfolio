@@ -21,11 +21,22 @@ export type ProjectList = {
   fetchedAt: string;
 };
 
+export type LanguageSlice = {
+  name: string;
+  bytes: number;
+  repositories: number;
+  share: number;
+};
+
+export type LanguageBasis = "bytes" | "repositories";
+
 export type GitHubStats = {
   repositories: number;
   projectRepositories: number;
-  languages: { name: string; count: number }[];
+  languages: LanguageSlice[];
+  languageBasis: LanguageBasis;
   languageCount: number;
+  languageRepositories: number;
   followers: number;
   daysOnGitHub: number;
   lastPush: string | null;
@@ -58,8 +69,16 @@ type GitHubRepo = {
 type Snapshot = {
   projects: Project[];
   user: Pick<GitHubUser, "public_repos" | "followers" | "following" | "created_at">;
+  languages: LanguageSlice[];
+  languageBasis: LanguageBasis;
+  languageRepositories: number;
   stale: boolean;
   fetchedAt: string;
+};
+
+type RepoLanguages = {
+  repo: string;
+  bytes: Record<string, number>;
 };
 
 // Verified copy for the two published projects. Future repositories fall back
@@ -158,6 +177,98 @@ function sortProjects(projects: Project[]) {
   });
 }
 
+// The repositories endpoint only reports a primary language. The languages
+// endpoint reports bytes per language, which is the number the chart needs.
+// A single failed call drops the whole byte measure instead of mixing a
+// partial total with full repositories, and the chart falls back to counting
+// repositories by primary language.
+async function fetchRepoLanguages(
+  repos: GitHubRepo[],
+  headers: HeadersInit,
+): Promise<RepoLanguages[] | null> {
+  const results = await Promise.all(
+    repos.map(async (repo): Promise<RepoLanguages | null> => {
+      try {
+        const response = await fetch(
+          `https://api.github.com/repos/${USERNAME}/${repo.name}/languages`,
+          { headers },
+        );
+
+        if (!response.ok) return null;
+
+        return {
+          repo: repo.name,
+          bytes: (await response.json()) as Record<string, number>,
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  if (results.some((result) => result === null)) return null;
+  return results as RepoLanguages[];
+}
+
+function buildLanguages(
+  repos: { name: string; language: string | null }[],
+  entries: RepoLanguages[] | null,
+): Pick<Snapshot, "languages" | "languageBasis" | "languageRepositories"> {
+  const bytesByName = new Map<string, { bytes: number; repos: Set<string> }>();
+  const reposByName = new Map<string, number>();
+
+  for (const repo of repos) {
+    if (!repo.language) continue;
+    reposByName.set(repo.language, (reposByName.get(repo.language) ?? 0) + 1);
+  }
+
+  for (const entry of entries ?? []) {
+    for (const [name, bytes] of Object.entries(entry.bytes)) {
+      if (bytes <= 0) continue;
+
+      const current = bytesByName.get(name) ?? {
+        bytes: 0,
+        repos: new Set<string>(),
+      };
+      current.bytes += bytes;
+      current.repos.add(entry.repo);
+      bytesByName.set(name, current);
+    }
+  }
+
+  const byBytes = bytesByName.size > 0;
+  const total = byBytes
+    ? [...bytesByName.values()].reduce((sum, item) => sum + item.bytes, 0)
+    : [...reposByName.values()].reduce((sum, count) => sum + count, 0);
+
+  const languages: LanguageSlice[] = byBytes
+    ? [...bytesByName.entries()]
+        .map(([name, item]) => ({
+          name,
+          bytes: item.bytes,
+          repositories: item.repos.size,
+          share: total > 0 ? item.bytes / total : 0,
+        }))
+        .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name))
+    : [...reposByName.entries()]
+        .map(([name, count]) => ({
+          name,
+          bytes: 0,
+          repositories: count,
+          share: total > 0 ? count / total : 0,
+        }))
+        .sort(
+          (a, b) =>
+            b.repositories - a.repositories || a.name.localeCompare(b.name),
+        );
+
+  return {
+    languages,
+    languageBasis: byBytes ? "bytes" : "repositories",
+    languageRepositories: repos.length,
+  };
+}
+
 function githubHeaders(): HeadersInit {
   const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
@@ -204,6 +315,15 @@ async function fetchSnapshot(): Promise<Snapshot> {
         .map(toProject),
     );
 
+    // Language share covers every public repository, including the scratch
+    // ones kept out of the project list, but never forks, archived copies, or
+    // the profile README repository.
+    const languageRepos = repos.filter(
+      (repo) => !repo.fork && !repo.archived && repo.name !== USERNAME,
+    );
+    const languageEntries = await fetchRepoLanguages(languageRepos, headers);
+    const languages = buildLanguages(languageRepos, languageEntries);
+
     return {
       projects,
       user: {
@@ -212,6 +332,7 @@ async function fetchSnapshot(): Promise<Snapshot> {
         following: user.following,
         created_at: user.created_at,
       },
+      ...languages,
       stale: false,
       fetchedAt: new Date().toISOString(),
     };
@@ -219,6 +340,7 @@ async function fetchSnapshot(): Promise<Snapshot> {
     return {
       projects: sortProjects([...FALLBACK_PROJECTS]),
       user: FALLBACK_USER,
+      ...buildLanguages(FALLBACK_PROJECTS, null),
       stale: true,
       fetchedAt: FALLBACK_AT,
     };
@@ -231,17 +353,15 @@ export async function getProjects(): Promise<ProjectList> {
 }
 
 export async function getGitHubStats(): Promise<GitHubStats> {
-  const { projects, user, stale, fetchedAt } = await fetchSnapshot();
-
-  const counts = new Map<string, number>();
-  for (const project of projects) {
-    if (!project.language) continue;
-    counts.set(project.language, (counts.get(project.language) ?? 0) + 1);
-  }
-
-  const languages = [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const {
+    projects,
+    user,
+    languages,
+    languageBasis,
+    languageRepositories,
+    stale,
+    fetchedAt,
+  } = await fetchSnapshot();
 
   const lastPush = projects.reduce<string | null>(
     (latest, project) =>
@@ -255,7 +375,9 @@ export async function getGitHubStats(): Promise<GitHubStats> {
     repositories: user.public_repos,
     projectRepositories: projects.length,
     languages,
+    languageBasis,
     languageCount: languages.length,
+    languageRepositories,
     followers: user.followers,
     daysOnGitHub: Math.max(1, Math.floor(elapsed / 86_400_000)),
     lastPush,

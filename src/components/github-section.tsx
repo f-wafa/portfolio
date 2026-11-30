@@ -1,23 +1,12 @@
 import Link from "next/link";
+import { LanguageDonut } from "@/components/github/language-donut";
+import { StreakPanel } from "@/components/github/streak-panel";
 import { ArrowUpRightIcon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { SectionLabel } from "@/components/section-label";
 import { SnapshotNote } from "@/components/snapshot-note";
 import { formatFullDate } from "@/lib/format";
 import { getGitHubActivity, getGitHubStats } from "@/lib/github";
-
-const LEVEL_CLASS = [
-  "bg-line",
-  "bg-accent/25",
-  "bg-accent/45",
-  "bg-accent/70",
-  "bg-accent",
-] as const;
-
-function dayClass(level: number) {
-  if (level < 0) return "opacity-0";
-  return LEVEL_CLASS[level] ?? LEVEL_CLASS[0];
-}
 
 export async function GitHubSection() {
   const [stats, activity] = await Promise.all([
@@ -30,13 +19,11 @@ export async function GitHubSection() {
   const items = [
     { label: "Projects shipped", value: String(stats.projectRepositories) },
     { label: "Public repositories", value: String(stats.repositories) },
+    { label: "Languages in use", value: String(stats.languageCount) },
     {
-      label: "Active days, last 30",
-      value: streak ? String(streak.activeDays30) : "n/a",
-    },
-    {
-      label: "Current streak (days)",
-      value: streak ? String(streak.current) : "n/a",
+      label: "Contributions, last year",
+      value:
+        streak?.total != null ? streak.total.toLocaleString("en-GB") : "n/a",
     },
   ];
 
@@ -64,8 +51,9 @@ export async function GitHubSection() {
 
             <div className="lg:col-span-5 lg:pb-2">
               <p className="max-w-[46ch] text-[0.9375rem] leading-relaxed text-muted">
-                Counts, commits, and the contribution graph come from GitHub
-                and refresh hourly. Version-only commit messages are skipped.{" "}
+                Counts, commits, the language mix, and the contribution graph
+                come from GitHub and refresh hourly. Version-only commit
+                messages are skipped.{" "}
                 <Link
                   href="/notes"
                   className="underline decoration-line underline-offset-2 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -104,6 +92,37 @@ export async function GitHubSection() {
               </div>
             ))}
           </dl>
+        </Reveal>
+
+        <Reveal delay={0.05}>
+          <div className="mt-10 border-t border-line pt-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+              <h3 className="text-base font-medium">
+                {stats.languageBasis === "bytes"
+                  ? "Languages by code volume"
+                  : "Languages by repository"}
+              </h3>
+              <p className="font-mono text-[11px] text-muted">
+                {stats.languageCount}{" "}
+                {stats.languageCount === 1 ? "language" : "languages"}
+                <span aria-hidden="true"> · </span>
+                {stats.languageRepositories}{" "}
+                {stats.languageRepositories === 1
+                  ? "repository"
+                  : "repositories"}
+              </p>
+            </div>
+            <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted">
+              The mix behind the public repositories, not only the projects on
+              this page.
+            </p>
+
+            <LanguageDonut
+              languages={stats.languages}
+              basis={stats.languageBasis}
+              repositoryCount={stats.languageRepositories}
+            />
+          </div>
         </Reveal>
 
         <Reveal delay={0.05}>
@@ -153,69 +172,7 @@ export async function GitHubSection() {
             </div>
 
             <div className="lg:col-span-4 lg:col-start-9">
-              {streak ? (
-                <>
-                  <h3 className="font-mono text-[11px] text-muted">
-                    Contribution activity
-                  </h3>
-
-                  <p className="mt-4 flex items-end gap-2">
-                    <span className="text-[clamp(2rem,4vw,2.5rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
-                      {streak.recentActiveDays}
-                    </span>
-                    <span className="pb-1 text-sm text-muted">
-                      active {streak.recentActiveDays === 1 ? "day" : "days"},
-                      last 14 weeks
-                    </span>
-                  </p>
-
-                  <div
-                    role="img"
-                    aria-label={`Contribution activity over the last 14 weeks: ${streak.recentActiveDays} active ${
-                      streak.recentActiveDays === 1 ? "day" : "days"
-                    }.`}
-                    className="mt-5 grid w-max grid-flow-col grid-rows-[repeat(7,11px)] gap-[3px]"
-                  >
-                    {streak.days.map((day) => (
-                      <span
-                        key={day.date}
-                        aria-hidden="true"
-                        className={`h-[11px] w-[11px] rounded-[1px] ${dayClass(day.level)}`}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-1.5 font-mono text-[11px] text-muted">
-                    <span>Less</span>
-                    {LEVEL_CLASS.map((levelClass, index) => (
-                      <span
-                        key={index}
-                        aria-hidden="true"
-                        className={`h-[9px] w-[9px] rounded-[1px] ${levelClass}`}
-                      />
-                    ))}
-                    <span>More</span>
-                  </div>
-
-                  {streak.total != null ? (
-                    <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted">
-                      {streak.total.toLocaleString("en-GB")} contributions in
-                      the last year.
-                      {streak.longest > 0
-                        ? ` Longest streak: ${streak.longest} days.`
-                        : ""}
-                    </p>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <h3 className="font-mono text-[11px] text-muted">Streak</h3>
-                  <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-muted">
-                    The public contribution graph is not available right now.
-                    No streak number is shown rather than an estimate.
-                  </p>
-                </>
-              )}
+              <StreakPanel streak={streak} />
             </div>
           </div>
 
@@ -237,7 +194,7 @@ export async function GitHubSection() {
           </div>
 
           <p className="mt-4 font-mono text-[11px] text-muted">
-            Sources: GitHub REST API and{" "}
+            Sources: GitHub REST API, including the language breakdown, and{" "}
             <span className="whitespace-nowrap">
               github.com/f-wafa/contributions
             </span>
