@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { caseStudies } from "@/content/case-studies";
+import { notes } from "@/content/notes";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,5 +20,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: `${siteUrl}/notes`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...notes.map((note) => ({
+      url: `${siteUrl}/notes/${note.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...caseStudies.map((study) => ({
+      url: `${siteUrl}/work/${study.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
   ];
 }

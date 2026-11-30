@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: `%s | ${profile.name}`,
   },
   description:
-    "The portfolio of Faiz Syaiful Wafa, a 15-year-old fullstack developer in training in Indonesia. Small web tools, real repositories, and a public learning trail.",
+    "The portfolio of Faiz Syaiful Wafa, a fullstack developer in training in Indonesia. Small web tools, real repositories, and a public learning trail.",
   applicationName: `${profile.name} portfolio`,
   authors: [{ name: profile.name, url: profile.github }],
   creator: profile.name,

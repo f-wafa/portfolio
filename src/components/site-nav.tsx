@@ -130,7 +130,7 @@ export function SiteNav() {
           return (
             <a
               key={section.id}
-              href={`#${section.id}`}
+              href={`/#${section.id}`}
               onClick={() => handleNavigate(section.id)}
               aria-current={current ? "location" : undefined}
               className={`inline-flex min-h-11 items-center rounded-sm px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3 sm:text-[0.9375rem] ${
@@ -180,7 +180,7 @@ export function SiteNav() {
               return (
                 <a
                   key={section.id}
-                  href={`#${section.id}`}
+                  href={`/#${section.id}`}
                   onClick={() => handleNavigate(section.id)}
                   aria-current={current ? "location" : undefined}
                   className={`flex min-h-12 items-center justify-between border-t border-line text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${

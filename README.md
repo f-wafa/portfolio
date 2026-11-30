@@ -25,8 +25,8 @@ Personal site of **Faiz Syaiful Wafa**, a fullstack developer in training in Ind
 
 The home page is one column of sections: a hero, a short "now" strip, About, Work, Tools, GitHub, and Contact.
 
-- **Work** lists repositories from the GitHub API. The two published projects have a screenshot and a short note; any future repository falls back to its GitHub name and description.
-- **GitHub** shows project and contribution counts, three recent commits, and a 14-week activity graph. The data is cached on the server for an hour.
+- **Work** lists repositories from the GitHub API. The two published projects have a screenshot, a short note, and a full case study at `/work/[slug]`; any future repository falls back to its GitHub name and description.
+- **GitHub** shows shipped projects, public repositories, recent activity, three recent commits, and a 14-week graph. The data is cached on the server for an hour. Longer write-ups live in **Notes** at `/notes`.
 - **Contact** has the email address, a copy button, social links, and the CV download.
 - **CV** is a printable page at `/cv`, with the PDF download in `public/cv/`.
 - **Theme** follows the system by default and can be switched. Both modes share the same tokens and layout.
@@ -82,6 +82,8 @@ The build uses Cache Components and Partial Prefetching, both enabled in `next.c
 src/
   app/
     (site)/            Home route with the shared header and footer
+      work/[slug]/     Case studies linked from Work
+      notes/           Build log index and note pages
     cv/                The /cv page
     globals.css        Design tokens, base styles, motion, print styles
     layout.tsx         Fonts, metadata, theme provider
@@ -101,6 +103,9 @@ src/
   content/
     profile.ts         Name, email, socials, tool groups
     projects.ts        Screenshots, alt text, and notes for known repositories
+    case-studies.ts    Long-form write-ups for known repositories
+    notes.ts           The dated build log
+    blocks.ts          Shared block types for case studies and notes
     sections.ts        Navigation order and labels
     status.ts          Availability and the "now" line
   lib/
@@ -130,6 +135,8 @@ Two things can fail, and both have an honest fallback:
 - `src/content/status.ts` is the only file to change when availability changes.
 - `src/content/sections.ts` sets the order and labels in the header, mobile menu, and footer.
 - `src/content/projects.ts` adds a screenshot, alt text, stack tags, and a note for a known repository.
+- `src/content/case-studies.ts` holds the long-form case studies. The `project` field must match the repository name so the Work row links to it.
+- `src/content/notes.ts` holds the build log, newest first.
 - `src/lib/github.ts` holds `REPO_COPY`, the verified descriptions for the published projects, plus the fallback snapshot.
 - `src/app/cv/page.tsx` and `public/cv/faiz-syaiful-wafa-cv.pdf` hold the CV.
 

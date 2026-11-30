@@ -27,8 +27,8 @@ export function Hero() {
           </h1>
 
           <p className="mt-7 max-w-[48ch] text-pretty text-[1.0625rem] leading-[1.7] text-muted sm:text-lg">
-            A 15-year-old fullstack developer in training. Instinct starts the
-            draft; DevTools and a clean console finish it.
+            A fullstack developer in training, still in school. Instinct starts
+            the draft; DevTools and a clean console finish it.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">

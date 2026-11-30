@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { SectionLabel } from "@/components/section-label";
@@ -28,17 +29,14 @@ export async function GitHubSection() {
   const commits = activity.commits.slice(0, 3);
   const items = [
     { label: "Projects shipped", value: String(stats.projectRepositories) },
+    { label: "Public repositories", value: String(stats.repositories) },
     {
-      label: "Contributions, last year",
-      value: streak?.total != null ? String(streak.total) : "n/a",
+      label: "Active days, last 30",
+      value: streak ? String(streak.activeDays30) : "n/a",
     },
     {
-      label: "Active days, last year",
-      value: streak ? String(streak.activeDays) : "n/a",
-    },
-    {
-      label: "Longest streak (days)",
-      value: streak ? String(streak.longest) : "n/a",
+      label: "Current streak (days)",
+      value: streak ? String(streak.current) : "n/a",
     },
   ];
 
@@ -67,7 +65,13 @@ export async function GitHubSection() {
             <div className="lg:col-span-5 lg:pb-2">
               <p className="max-w-[46ch] text-[0.9375rem] leading-relaxed text-muted">
                 Counts, commits, and the contribution graph come from GitHub
-                and refresh hourly. Version-only commit messages are skipped.
+                and refresh hourly. Version-only commit messages are skipped.{" "}
+                <Link
+                  href="/notes"
+                  className="underline decoration-line underline-offset-2 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  The build log has the longer story.
+                </Link>
               </p>
             </div>
           </div>
@@ -192,6 +196,16 @@ export async function GitHubSection() {
                     ))}
                     <span>More</span>
                   </div>
+
+                  {streak.total != null ? (
+                    <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted">
+                      {streak.total.toLocaleString("en-GB")} contributions in
+                      the last year.
+                      {streak.longest > 0
+                        ? ` Longest streak: ${streak.longest} days.`
+                        : ""}
+                    </p>
+                  ) : null}
                 </>
               ) : (
                 <>
@@ -207,7 +221,8 @@ export async function GitHubSection() {
 
           <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[58ch] text-sm leading-relaxed text-muted">
-              {stats.projectRepositories} project repositories.
+              {stats.repositories} public repositories.{" "}
+              {stats.projectRepositories} are project work shown above.
             </p>
 
             <a

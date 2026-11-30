@@ -44,6 +44,9 @@ next-env.d.ts
 # agents
 AGENTS.md
 
+# design audit notes
+/anti-slop/
+
 # video
 /video/
 

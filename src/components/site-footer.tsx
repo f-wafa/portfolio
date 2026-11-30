@@ -35,15 +35,15 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <a
-              href="#top"
+            <Link
+              href="/#top"
               className="-mx-2 inline-flex min-h-11 items-center px-2 text-xl font-semibold tracking-[-0.04em]"
             >
               faiz<span className="text-accent">.</span>
               <span className="sr-only">
                 , Faiz Syaiful Wafa, back to top
               </span>
-            </a>
+            </Link>
             <p className="mt-4 max-w-[36ch] text-sm leading-relaxed text-muted">
               Fullstack developer in training. Indonesia. Learning in public,
               one repository at a time.
@@ -52,11 +52,11 @@ export function SiteFooter() {
 
           <div className="grid grid-cols-2 gap-8 lg:col-span-5 lg:col-start-8">
             <div>
-              <h3 className="font-mono text-[11px] text-muted">Sections</h3>
+              <h2 className="font-mono text-[11px] text-muted">Sections</h2>
               <ul className="mt-2">
                 {sections.map((section) => (
                   <li key={section.id}>
-                    <FooterLink href={`#${section.id}`}>
+                    <FooterLink href={`/#${section.id}`}>
                       {section.label}
                     </FooterLink>
                   </li>
@@ -65,7 +65,7 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="font-mono text-[11px] text-muted">Elsewhere</h3>
+              <h2 className="font-mono text-[11px] text-muted">Elsewhere</h2>
               <ul className="mt-2">
                 {elsewhere.map((social) => (
                   <li key={social.label}>
@@ -84,6 +84,12 @@ export function SiteFooter() {
             &copy; {year} {profile.name}.
           </p>
           <div className="flex flex-wrap items-center gap-x-5">
+            <Link
+              href="/notes"
+              className="-mx-2 inline-flex min-h-11 items-center px-2 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Notes
+            </Link>
             <Link
               href="/links"
               className="-mx-2 inline-flex min-h-11 items-center px-2 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

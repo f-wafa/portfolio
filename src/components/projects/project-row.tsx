@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { ArrowUpRightIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
+import { getCaseStudy } from "@/content/case-studies";
 import { projectStories } from "@/content/projects";
 import { formatMonthYear } from "@/lib/format";
 import type { Project } from "@/lib/github";
@@ -23,6 +25,7 @@ export function ProjectRow({
     : null;
 
   const story = projectStories[project.name];
+  const caseStudy = getCaseStudy(project.name);
   const title = story?.title ?? project.name;
   const destination = project.liveUrl ?? project.url;
   const destinationLabel = destination
@@ -82,7 +85,17 @@ export function ProjectRow({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {caseStudy ? (
+              <Link
+                href={`/work/${caseStudy.slug}`}
+                className="group/link inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Case study
+                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5" />
+              </Link>
+            ) : null}
+
             <a
               href={project.url}
               target="_blank"

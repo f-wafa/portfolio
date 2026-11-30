@@ -67,7 +67,7 @@ const cvProjects = [
 const education = [
   {
     title: "SMK, Computer Network Engineering (TKJ)",
-    meta: "Indonesia · First year",
+    meta: "Indonesia · SMK",
     detail:
       "Networking coursework at school; web development through documentation, small builds, and public repositories.",
   },
@@ -143,7 +143,7 @@ export default function CvPage() {
 
           <CvSection label="Summary">
             <p className="max-w-[72ch] text-[10pt] leading-[1.6]">
-              First-year SMK student in Computer Network Engineering (TKJ) in
+              SMK student in Computer Network Engineering (TKJ) in
               Indonesia. I build small web tools that I can finish and keep
               public, and I care about interfaces that stay fast, accessible,
               and usable when JavaScript or a third-party API is unavailable.

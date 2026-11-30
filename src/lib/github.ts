@@ -230,7 +230,8 @@ export async function getProjects(): Promise<ProjectList> {
   return { projects, stale, fetchedAt };
 }
 
-export async function getGitHubStats(): Promise<GitHubStats> {  const { projects, user, stale, fetchedAt } = await fetchSnapshot();
+export async function getGitHubStats(): Promise<GitHubStats> {
+  const { projects, user, stale, fetchedAt } = await fetchSnapshot();
 
   const counts = new Map<string, number>();
   for (const project of projects) {
@@ -284,6 +285,7 @@ export type ContributionSummary = {
   total: number | null;
   activeDays: number;
   recentActiveDays: number;
+  activeDays30: number;
   days: ContributionDay[];
 };
 
@@ -398,6 +400,7 @@ function parseContributions(html: string): ContributionSummary | null {
 
   const total = html.match(/([0-9,]+)\s+contributions?\s+in the last year/);
   const days = buildRecentWeeks(levels, today, RECENT_WEEKS);
+  const thirtyDaysAgo = shiftDay(today, -29);
 
   return {
     current,
@@ -405,6 +408,9 @@ function parseContributions(html: string): ContributionSummary | null {
     total: total ? Number(total[1].replace(/,/g, "")) : null,
     activeDays: activeDates.length,
     recentActiveDays: days.filter((day) => day.level > 0).length,
+    activeDays30: days.filter(
+      (day) => day.level > 0 && day.date >= thirtyDaysAgo,
+    ).length,
     days,
   };
 }

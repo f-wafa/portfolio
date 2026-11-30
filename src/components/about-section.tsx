@@ -33,7 +33,7 @@ export function AboutSection() {
                   <dt className="font-mono text-[11px] text-muted">
                     Currently
                   </dt>
-                  <dd className="text-sm">First-year SMK</dd>
+                  <dd className="text-sm">SMK, TKJ</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
                   <dt className="font-mono text-[11px] text-muted">Focus</dt>
@@ -47,10 +47,10 @@ export function AboutSection() {
             <Reveal delay={0.05}>
               <div className="space-y-5">
                 <p className="text-pretty text-[1.125rem] leading-[1.7]">
-                  I&apos;m Faiz Syaiful Wafa, a first-year SMK student in
-                  Computer Network Engineering (TKJ) in Indonesia. School covers
-                  networking, so web development happens after class: docs,
-                  small builds, and bugs I have to understand before moving on.
+                  I&apos;m Faiz Syaiful Wafa, an SMK student in Computer Network
+                  Engineering (TKJ) in Indonesia. School covers networking, so
+                  web development happens after class: docs, small builds, and
+                  bugs I have to understand before moving on.
                 </p>
 
                 <p className="text-[1.0625rem] leading-[1.75] text-muted">
