@@ -1,3 +1,4 @@
+import { FLAME_PATH } from "@/lib/flame";
 import type { ContributionSummary } from "@/lib/github";
 
 const LEVEL_CLASS = [
@@ -34,6 +35,15 @@ export function StreakPanel({ streak }: { streak: ContributionSummary | null }) 
         <span className="text-[clamp(2.5rem,5vw,3.5rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
           {streak.current}
         </span>
+        {streak.current > 0 ? (
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="mb-1 h-6 w-6 shrink-0 text-accent sm:h-7 sm:w-7"
+          >
+            <path d={FLAME_PATH} fill="currentColor" fillRule="evenodd" />
+          </svg>
+        ) : null}
         <span className="pb-1.5 text-sm leading-snug text-muted">
           {streak.current === 1 ? "day" : "days"} in a row
         </span>

@@ -3,47 +3,20 @@
 import { useState } from "react";
 import { formatBytes } from "@/lib/format";
 import type { LanguageBasis, LanguageSlice } from "@/lib/github";
+import { formatShare, groupLanguages } from "@/lib/language-slices";
+import type { LanguageGroup } from "@/lib/language-slices";
 
-const MAX_SLICES = 5;
 const RADIUS = 74;
 const STROKE_WIDTH = 26;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 // A paper-coloured gap separates neighbouring slices, so a segment only has
 // to contrast with the page, not with the segment beside it.
 const GAP = 4;
+// Half the gap, so the seam sits centred on twelve o'clock instead of hanging
+// to one side of it.
+const START_ANGLE = (-90 + (GAP / CIRCUMFERENCE) * 180).toFixed(2);
 
-type Slice = LanguageSlice & { color: string };
-
-function buildSlices(languages: LanguageSlice[]) {
-  const visible = languages.slice(0, MAX_SLICES);
-  const rest = languages.slice(MAX_SLICES);
-
-  const slices: Slice[] = visible.map((language, index) => ({
-    ...language,
-    color: `var(--chart-${index + 1})`,
-  }));
-
-  if (rest.length > 0) {
-    slices.push({
-      name: `Other (${rest.length})`,
-      bytes: rest.reduce((sum, language) => sum + language.bytes, 0),
-      repositories: rest.reduce(
-        (sum, language) => sum + language.repositories,
-        0,
-      ),
-      share: rest.reduce((sum, language) => sum + language.share, 0),
-      color: `var(--chart-${MAX_SLICES + 1})`,
-    });
-  }
-
-  return slices;
-}
-
-function formatShare(share: number) {
-  const percent = share * 100;
-  if (percent > 0 && percent < 0.1) return "<0.1%";
-  return `${percent >= 10 ? Math.round(percent) : percent.toFixed(1)}%`;
-}
+type Slice = LanguageGroup & { color: string };
 
 export function LanguageDonut({
   languages,
@@ -54,7 +27,10 @@ export function LanguageDonut({
   basis: LanguageBasis;
   repositoryCount: number;
 }) {
-  const slices = buildSlices(languages);
+  const slices: Slice[] = groupLanguages(languages).map((group) => ({
+    ...group,
+    color: `var(--chart-${group.slot + 1})`,
+  }));
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? pinned;
@@ -100,7 +76,7 @@ export function LanguageDonut({
             aria-hidden="true"
             className="h-full w-full"
           >
-            <g transform="rotate(-90 100 100)">
+            <g transform={`rotate(${START_ANGLE} 100 100)`}>
               {arcs.map((arc, index) => {
                 const isActive = active === index;
 

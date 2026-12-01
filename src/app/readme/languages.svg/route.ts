@@ -1,0 +1,28 @@
+import { cacheLife } from "next/cache";
+import { getGitHubStats } from "@/lib/github";
+import { buildLanguagesSvg } from "@/lib/readme-svg";
+import type { SvgTheme } from "@/lib/readme-svg";
+
+// GitHub's camo proxy follows the origin cache headers; the stricter set
+// asks it to re-read the card instead of holding a stale copy for a day.
+const CACHE_CONTROL = "no-store, no-cache, max-age=0, must-revalidate";
+
+async function renderCard(theme: SvgTheme) {
+  "use cache";
+  cacheLife("hours");
+
+  const stats = await getGitHubStats();
+  return buildLanguagesSvg(stats, theme);
+}
+
+export async function GET(request: Request) {
+  const theme: SvgTheme =
+    new URL(request.url).searchParams.get("theme") === "dark" ? "dark" : "light";
+
+  return new Response(await renderCard(theme), {
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": CACHE_CONTROL,
+    },
+  });
+}
