@@ -74,31 +74,6 @@ function formatUpdated(iso: string) {
   return `${formatted} UTC`;
 }
 
-function openCard(palette: Palette, title: string, description: string) {
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="card-title card-desc">`,
-    `  <title id="card-title">${escapeXml(title)}</title>`,
-    `  <desc id="card-desc">${escapeXml(description)}</desc>`,
-    `  <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" fill="${palette.background}" stroke="${palette.line}" />`,
-  ].join("\n");
-}
-
-function header(palette: Palette, label: string, meta: string) {
-  return [
-    `  <text x="28" y="34" font-family="${MONO}" font-size="11" letter-spacing="1.4" fill="${palette.muted}">${escapeXml(label)}</text>`,
-    `  <text x="${WIDTH - 28}" y="34" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(meta)}</text>`,
-    `  <line x1="28" y1="48" x2="${WIDTH - 28}" y2="48" stroke="${palette.line}" />`,
-  ].join("\n");
-}
-
-function footer(palette: Palette, left: string, updated: string) {
-  return [
-    `  <line x1="28" y1="258" x2="${WIDTH - 28}" y2="258" stroke="${palette.line}" />`,
-    `  <text x="28" y="280" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(left)}</text>`,
-    `  <text x="${WIDTH - 28}" y="280" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(updated)}</text>`,
-  ].join("\n");
-}
-
 const DONUT_X = 164;
 const DONUT_Y = 153;
 const DONUT_RADIUS = 72;
@@ -110,7 +85,64 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 const DONUT_ROTATION =
   -90 + (DONUT_GAP / DONUT_CIRCUMFERENCE) * 180;
 
-export function buildLanguagesSvg(stats: GitHubStats, theme: SvgTheme) {
+// One entrance, then the card is still. CSS in an SVG loaded through <img>
+// still runs, so the README gets motion without a script or a font. The route
+// serves ?motion=off for readers or clients that should get the final frame
+// immediately.
+const MOTION_STYLE = `  <defs>
+    <style type="text/css">
+      @keyframes arc { from { stroke-dasharray: 0 ${DONUT_CIRCUMFERENCE.toFixed(2)}; } }
+      @keyframes fade { from { opacity: 0; } }
+      @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+      .arc { animation: arc 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .fade { animation: fade 500ms ease-out both; }
+      .rise { animation: rise 550ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @media (prefers-reduced-motion: reduce) {
+        .arc, .fade, .rise { animation: none; }
+      }
+    </style>
+  </defs>`;
+
+function openCard(
+  palette: Palette,
+  title: string,
+  description: string,
+  motion: boolean,
+) {
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="card-title card-desc">`,
+    `  <title id="card-title">${escapeXml(title)}</title>`,
+    `  <desc id="card-desc">${escapeXml(description)}</desc>`,
+    ...(motion ? [MOTION_STYLE] : []),
+    `  <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" fill="${palette.background}" stroke="${palette.line}" />`,
+  ].join("\n");
+}
+
+function header(palette: Palette, label: string, meta: string) {
+  return [
+    `  <g class="fade" style="animation-delay:0.05s">`,
+    `    <text x="28" y="34" font-family="${MONO}" font-size="11" letter-spacing="1.4" fill="${palette.muted}">${escapeXml(label)}</text>`,
+    `    <text x="${WIDTH - 28}" y="34" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(meta)}</text>`,
+    `    <line x1="28" y1="48" x2="${WIDTH - 28}" y2="48" stroke="${palette.line}" />`,
+    `  </g>`,
+  ].join("\n");
+}
+
+function footer(palette: Palette, left: string, updated: string) {
+  return [
+    `  <g class="fade" style="animation-delay:1s">`,
+    `    <line x1="28" y1="258" x2="${WIDTH - 28}" y2="258" stroke="${palette.line}" />`,
+    `    <text x="28" y="280" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(left)}</text>`,
+    `    <text x="${WIDTH - 28}" y="280" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(updated)}</text>`,
+    `  </g>`,
+  ].join("\n");
+}
+
+export function buildLanguagesSvg(
+  stats: GitHubStats,
+  theme: SvgTheme,
+  motion = true,
+) {
   const palette = PALETTES[theme];
   const groups = groupLanguages(stats.languages);
   const updated = `${stats.stale ? "Cached" : "Updated"} ${formatUpdated(stats.fetchedAt)}`;
@@ -130,12 +162,17 @@ export function buildLanguagesSvg(stats: GitHubStats, theme: SvgTheme) {
           .join(", ")}.`
       : "No language data yet.";
 
-  const parts = [openCard(palette, "Language mix", description), header(palette, label, meta)];
+  const parts = [
+    openCard(palette, "Language mix", description, motion),
+    header(palette, label, meta),
+  ];
 
   if (groups.length === 0) {
     parts.push(
-      `  <text x="${WIDTH / 2}" y="144" text-anchor="middle" font-family="${SANS}" font-size="18" fill="${palette.ink}">No language data yet.</text>`,
-      `  <text x="${WIDTH / 2}" y="170" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${palette.muted}">GitHub reports a repository&apos;s languages after the first push.</text>`,
+      `  <g class="rise" style="animation-delay:0.2s">`,
+      `    <text x="${WIDTH / 2}" y="144" text-anchor="middle" font-family="${SANS}" font-size="18" fill="${palette.ink}">No language data yet.</text>`,
+      `    <text x="${WIDTH / 2}" y="170" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${palette.muted}">GitHub reports a repository&apos;s languages after the first push.</text>`,
+      `  </g>`,
       footer(palette, "Nothing to chart yet.", updated),
       "</svg>",
     );
@@ -158,13 +195,17 @@ export function buildLanguagesSvg(stats: GitHubStats, theme: SvgTheme) {
   const arcs: string[] = [];
   let offset = 0;
 
-  for (const group of groups) {
+  for (const [index, group] of groups.entries()) {
     const length = group.share * DONUT_CIRCUMFERENCE;
     const dash = Math.max(length - DONUT_GAP, 0.6);
     const color = palette.chart[group.slot] ?? palette.chart[0];
+    // Rotating each circle to its own start lets the dash grow from that
+    // slice's seam instead of shifting the whole ring into place.
+    const startAngle =
+      DONUT_ROTATION + (offset / DONUT_CIRCUMFERENCE) * 360;
 
     arcs.push(
-      `    <circle cx="${DONUT_X}" cy="${DONUT_Y}" r="${DONUT_RADIUS}" fill="none" stroke="${color}" stroke-width="${DONUT_STROKE}" stroke-dasharray="${dash.toFixed(2)} ${(DONUT_CIRCUMFERENCE - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`,
+      `    <circle class="arc" style="animation-delay:${(0.08 + index * 0.08).toFixed(2)}s" cx="${DONUT_X}" cy="${DONUT_Y}" r="${DONUT_RADIUS}" transform="rotate(${startAngle.toFixed(2)} ${DONUT_X} ${DONUT_Y})" fill="none" stroke="${color}" stroke-width="${DONUT_STROKE}" stroke-dasharray="${dash.toFixed(2)} ${(DONUT_CIRCUMFERENCE - dash).toFixed(2)}" />`,
     );
     offset += length;
   }
@@ -185,25 +226,30 @@ export function buildLanguagesSvg(stats: GitHubStats, theme: SvgTheme) {
       const color = palette.chart[group.slot] ?? palette.chart[0];
 
       return [
-        `  <line x1="300" y1="${top}" x2="${WIDTH - 28}" y2="${top}" stroke="${palette.line}" />`,
-        `  <rect x="300" y="${top + squareOffset}" width="10" height="10" fill="${color}" />`,
-        `  <text x="322" y="${top + textOffset}" font-family="${SANS}" font-size="15" fill="${palette.ink}">${escapeXml(group.name)}</text>`,
-        `  <text x="${WIDTH - 28}" y="${top + textOffset}" text-anchor="end" font-family="${MONO}" font-size="13" fill="${palette.muted}">${escapeXml(formatShare(group.share))}</text>`,
+        `  <g class="rise" style="animation-delay:${(0.32 + index * 0.06).toFixed(2)}s">`,
+        `    <line x1="300" y1="${top}" x2="${WIDTH - 28}" y2="${top}" stroke="${palette.line}" />`,
+        `    <rect x="300" y="${top + squareOffset}" width="10" height="10" fill="${color}" />`,
+        `    <text x="322" y="${top + textOffset}" font-family="${SANS}" font-size="15" fill="${palette.ink}">${escapeXml(group.name)}</text>`,
+        `    <text x="${WIDTH - 28}" y="${top + textOffset}" text-anchor="end" font-family="${MONO}" font-size="13" fill="${palette.muted}">${escapeXml(formatShare(group.share))}</text>`,
+        `  </g>`,
       ].join("\n");
     })
     .join("\n");
 
   const legendBottom = legendTop + groups.length * rowHeight;
+  const legendBottomDelay = 0.32 + groups.length * 0.06;
 
   parts.push(
-    `  <g transform="rotate(${DONUT_ROTATION.toFixed(2)} ${DONUT_X} ${DONUT_Y})">`,
     arcs.join("\n"),
-    "  </g>",
-    `  <text x="${DONUT_X}" y="130" text-anchor="middle" font-family="${MONO}" font-size="10" letter-spacing="1.3" fill="${palette.muted}">${centerLabel}</text>`,
-    `  <text x="${DONUT_X}" y="162" text-anchor="middle" font-family="${SANS}" font-size="28" font-weight="600" fill="${palette.ink}">${escapeXml(centerValue)}</text>`,
-    `  <text x="${DONUT_X}" y="182" text-anchor="middle" font-family="${SANS}" font-size="13" fill="${palette.muted}">${count(stats.languageCount, "language")}</text>`,
+    `  <g class="rise" style="animation-delay:0.44s">`,
+    `    <text x="${DONUT_X}" y="130" text-anchor="middle" font-family="${MONO}" font-size="10" letter-spacing="1.3" fill="${palette.muted}">${centerLabel}</text>`,
+    `    <text x="${DONUT_X}" y="162" text-anchor="middle" font-family="${SANS}" font-size="28" font-weight="600" fill="${palette.ink}">${escapeXml(centerValue)}</text>`,
+    `    <text x="${DONUT_X}" y="182" text-anchor="middle" font-family="${SANS}" font-size="13" fill="${palette.muted}">${count(stats.languageCount, "language")}</text>`,
+    `  </g>`,
     legend,
-    `  <line x1="300" y1="${legendBottom}" x2="${WIDTH - 28}" y2="${legendBottom}" stroke="${palette.line}" />`,
+    `  <g class="fade" style="animation-delay:${legendBottomDelay.toFixed(2)}s">`,
+    `    <line x1="300" y1="${legendBottom}" x2="${WIDTH - 28}" y2="${legendBottom}" stroke="${palette.line}" />`,
+    `  </g>`,
     footer(palette, caption, updated),
     "</svg>",
   );
@@ -219,6 +265,7 @@ const HEAT_GAP = 4;
 export function buildStreakSvg(
   activity: { streak: ContributionSummary | null; fetchedAt: string },
   theme: SvgTheme,
+  motion = true,
 ) {
   const palette = PALETTES[theme];
   const streak = activity.streak;
@@ -234,32 +281,45 @@ export function buildStreakSvg(
     : "The public contribution graph is unavailable, so no streak is shown.";
 
   const parts = [
-    openCard(palette, "Contribution streak", description),
+    openCard(palette, "Contribution streak", description, motion),
     header(palette, "CONTRIBUTION STREAK", "github.com/f-wafa"),
   ];
 
   if (!streak) {
     parts.push(
-      `  <text x="28" y="120" font-family="${SANS}" font-size="17" fill="${palette.ink}">Contribution graph unavailable.</text>`,
-      `  <text x="28" y="148" font-family="${MONO}" font-size="11" fill="${palette.muted}">GitHub did not return the public graph, so no streak</text>`,
-      `  <text x="28" y="166" font-family="${MONO}" font-size="11" fill="${palette.muted}">number is shown. An estimate would be a guess.</text>`,
+      `  <g class="rise" style="animation-delay:0.2s">`,
+      `    <text x="28" y="120" font-family="${SANS}" font-size="17" fill="${palette.ink}">Contribution graph unavailable.</text>`,
+      `    <text x="28" y="148" font-family="${MONO}" font-size="11" fill="${palette.muted}">GitHub did not return the public graph, so no streak</text>`,
+      `    <text x="28" y="166" font-family="${MONO}" font-size="11" fill="${palette.muted}">number is shown. An estimate would be a guess.</text>`,
+      `  </g>`,
       footer(palette, "No estimate shown.", updated),
       "</svg>",
     );
     return parts.join("\n");
   }
 
-  const cells = streak.days
-    .map((day, index) => {
-      if (day.level < 0) return "";
+  const weeks = new Map<number, string[]>();
+  streak.days.forEach((day, index) => {
+    if (day.level < 0) return;
 
-      const x = HEAT_X + Math.floor(index / 7) * (CELL + HEAT_GAP);
-      const y = HEAT_Y + (index % 7) * (CELL + HEAT_GAP);
-      const color = palette.heat[day.level] ?? palette.heat[0];
+    const week = Math.floor(index / 7);
+    const x = HEAT_X + week * (CELL + HEAT_GAP);
+    const y = HEAT_Y + (index % 7) * (CELL + HEAT_GAP);
+    const color = palette.heat[day.level] ?? palette.heat[0];
+    const rect = `      <rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="1" fill="${color}" />`;
+    const column = weeks.get(week) ?? [];
+    column.push(rect);
+    weeks.set(week, column);
+  });
 
-      return `  <rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="1" fill="${color}" />`;
-    })
-    .filter(Boolean)
+  const cells = [...weeks.entries()]
+    .map(([week, column]) =>
+      [
+        `  <g class="fade" style="animation-delay:${(0.3 + week * 0.025).toFixed(3)}s">`,
+        ...column,
+        `  </g>`,
+      ].join("\n"),
+    )
     .join("\n");
 
   const legendY = 242;
@@ -269,12 +329,18 @@ export function buildStreakSvg(
   const legendSquaresWidth = palette.heat.length * 12 - 4;
   const legendMoreX = legendSquaresX + legendSquaresWidth + legendGap;
 
-  const legendSquares = palette.heat
-    .map((color, index) => {
-      const x = legendSquaresX + index * 12;
-      return `  <rect x="${x}" y="${legendY}" width="8" height="8" rx="1" fill="${color}" />`;
-    })
-    .join("\n");
+  const legendSquares = palette.heat.map((color, index) => {
+    const x = legendSquaresX + index * 12;
+    return `    <rect x="${x}" y="${legendY}" width="8" height="8" rx="1" fill="${color}" />`;
+  });
+
+  const legend = [
+    `  <g class="fade" style="animation-delay:0.72s">`,
+    `    <text x="${HEAT_X}" y="${legendY + 8}" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Less</text>`,
+    ...legendSquares,
+    `    <text x="${legendMoreX}" y="${legendY + 8}" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">More</text>`,
+    `  </g>`,
+  ].join("\n");
 
   // The label and the flame hug the number instead of sitting at a fixed
   // column, so a one-digit streak does not leave a hole in the layout.
@@ -291,21 +357,31 @@ export function buildStreakSvg(
     : null;
 
   parts.push(
-    `  <text x="28" y="78" font-family="${MONO}" font-size="10.5" letter-spacing="1.3" fill="${palette.muted}">CURRENT STREAK</text>`,
-    `  <text x="28" y="152" font-family="${SANS}" font-size="76" font-weight="600" fill="${palette.ink}">${streak.current}</text>`,
+    `  <g class="fade" style="animation-delay:0.1s">`,
+    `    <text x="28" y="78" font-family="${MONO}" font-size="10.5" letter-spacing="1.3" fill="${palette.muted}">CURRENT STREAK</text>`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.14s">`,
+    `    <text x="28" y="152" font-family="${SANS}" font-size="76" font-weight="600" fill="${palette.ink}">${streak.current}</text>`,
     ...(flame ? [flame] : []),
-    `  <text x="${labelX}" y="148" font-family="${SANS}" font-size="16" fill="${palette.muted}">${streak.current === 1 ? "day" : "days"} in a row</text>`,
-    `  <line x1="28" y1="180" x2="400" y2="180" stroke="${palette.line}" />`,
-    `  <line x1="196" y1="192" x2="196" y2="244" stroke="${palette.line}" />`,
-    `  <text x="28" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Longest streak</text>`,
-    `  <text x="28" y="232" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${count(streak.longest, "day")}</text>`,
-    `  <text x="218" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Active days, 30</text>`,
-    `  <text x="218" y="232" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${streak.activeDays30}</text>`,
-    `  <text x="${HEAT_X}" y="78" font-family="${MONO}" font-size="10.5" letter-spacing="1.3" fill="${palette.muted}">LAST 14 WEEKS</text>`,
+    `    <text x="${labelX}" y="148" font-family="${SANS}" font-size="16" fill="${palette.muted}">${streak.current === 1 ? "day" : "days"} in a row</text>`,
+    `  </g>`,
+    `  <g class="fade" style="animation-delay:0.26s">`,
+    `    <line x1="28" y1="180" x2="400" y2="180" stroke="${palette.line}" />`,
+    `    <line x1="196" y1="192" x2="196" y2="244" stroke="${palette.line}" />`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.3s">`,
+    `    <text x="28" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Longest streak</text>`,
+    `    <text x="28" y="232" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${count(streak.longest, "day")}</text>`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.36s">`,
+    `    <text x="218" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Active days, 30</text>`,
+    `    <text x="218" y="232" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${streak.activeDays30}</text>`,
+    `  </g>`,
+    `  <g class="fade" style="animation-delay:0.28s">`,
+    `    <text x="${HEAT_X}" y="78" font-family="${MONO}" font-size="10.5" letter-spacing="1.3" fill="${palette.muted}">LAST 14 WEEKS</text>`,
+    `  </g>`,
     cells,
-    `  <text x="${HEAT_X}" y="${legendY + 8}" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Less</text>`,
-    legendSquares,
-    `  <text x="${legendMoreX}" y="${legendY + 8}" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">More</text>`,
+    legend,
     footer(palette, `${count(streak.activeDays, "active day")} in the last year.`, updated),
     "</svg>",
   );

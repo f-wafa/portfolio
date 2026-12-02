@@ -7,19 +7,20 @@ import type { SvgTheme } from "@/lib/readme-svg";
 // asks it to re-read the card instead of holding a stale copy for a day.
 const CACHE_CONTROL = "no-store, no-cache, max-age=0, must-revalidate";
 
-async function renderCard(theme: SvgTheme) {
+async function renderCard(theme: SvgTheme, motion: boolean) {
   "use cache";
   cacheLife("hours");
 
   const activity = await getGitHubActivity();
-  return buildStreakSvg(activity, theme);
+  return buildStreakSvg(activity, theme, motion);
 }
 
 export async function GET(request: Request) {
-  const theme: SvgTheme =
-    new URL(request.url).searchParams.get("theme") === "dark" ? "dark" : "light";
+  const params = new URL(request.url).searchParams;
+  const theme: SvgTheme = params.get("theme") === "dark" ? "dark" : "light";
+  const motion = params.get("motion") !== "off";
 
-  return new Response(await renderCard(theme), {
+  return new Response(await renderCard(theme, motion), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": CACHE_CONTROL,
