@@ -38,6 +38,8 @@ export type GitHubStats = {
   languageCount: number;
   languageRepositories: number;
   followers: number;
+  stars: number;
+  forks: number;
   daysOnGitHub: number;
   lastPush: string | null;
   memberSince: string;
@@ -64,6 +66,8 @@ type GitHubRepo = {
   archived: boolean;
   has_pages: boolean;
   license: { spdx_id: string | null } | null;
+  stargazers_count: number;
+  forks_count: number;
 };
 
 type Snapshot = {
@@ -72,6 +76,8 @@ type Snapshot = {
   languages: LanguageSlice[];
   languageBasis: LanguageBasis;
   languageRepositories: number;
+  stars: number;
+  forks: number;
   stale: boolean;
   fetchedAt: string;
 };
@@ -323,6 +329,14 @@ async function fetchSnapshot(): Promise<Snapshot> {
     );
     const languageEntries = await fetchRepoLanguages(languageRepos, headers);
     const languages = buildLanguages(languageRepos, languageEntries);
+    const stars = languageRepos.reduce(
+      (sum, repo) => sum + repo.stargazers_count,
+      0,
+    );
+    const forks = languageRepos.reduce(
+      (sum, repo) => sum + repo.forks_count,
+      0,
+    );
 
     return {
       projects,
@@ -333,6 +347,8 @@ async function fetchSnapshot(): Promise<Snapshot> {
         created_at: user.created_at,
       },
       ...languages,
+      stars,
+      forks,
       stale: false,
       fetchedAt: new Date().toISOString(),
     };
@@ -341,6 +357,8 @@ async function fetchSnapshot(): Promise<Snapshot> {
       projects: sortProjects([...FALLBACK_PROJECTS]),
       user: FALLBACK_USER,
       ...buildLanguages(FALLBACK_PROJECTS, null),
+      stars: 0,
+      forks: 0,
       stale: true,
       fetchedAt: FALLBACK_AT,
     };
@@ -359,6 +377,8 @@ export async function getGitHubStats(): Promise<GitHubStats> {
     languages,
     languageBasis,
     languageRepositories,
+    stars,
+    forks,
     stale,
     fetchedAt,
   } = await fetchSnapshot();
@@ -379,6 +399,8 @@ export async function getGitHubStats(): Promise<GitHubStats> {
     languageCount: languages.length,
     languageRepositories,
     followers: user.followers,
+    stars,
+    forks,
     daysOnGitHub: Math.max(1, Math.floor(elapsed / 86_400_000)),
     lastPush,
     memberSince: user.created_at,

@@ -1,5 +1,5 @@
 import { FLAME_PATH } from "@/lib/flame";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatFullDate, formatMonthYear } from "@/lib/format";
 import type { ContributionSummary, GitHubStats } from "@/lib/github";
 import { formatShare, groupLanguages } from "@/lib/language-slices";
 
@@ -387,4 +387,85 @@ export function buildStreakSvg(
   );
 
   return parts.join("\n");
+}
+
+const STATS_ROWS_X = 420;
+const STATS_ROWS_TOP = 64;
+const STATS_ROW_HEIGHT = 37;
+
+export function buildStatsSvg(
+  stats: GitHubStats,
+  activity: { streak: ContributionSummary | null },
+  theme: SvgTheme,
+  motion = true,
+) {
+  const palette = PALETTES[theme];
+  const updated = `${stats.stale ? "Cached" : "Updated"} ${formatUpdated(stats.fetchedAt)}`;
+  // The yearly total comes from the public contribution graph, which can be
+  // unavailable. Falling back to the repository count keeps the card honest:
+  // the label changes with the number instead of showing a made-up figure.
+  const total = activity.streak?.total ?? null;
+  const mainValue = total ?? stats.repositories;
+  const mainLabel =
+    total !== null ? "CONTRIBUTIONS, LAST YEAR" : "PUBLIC REPOSITORIES";
+  const mainCaption =
+    total !== null ? "in the last year" : "on github.com/f-wafa";
+
+  const rows: [string, string][] = [
+    ...(total !== null
+      ? ([["Public repositories", String(stats.repositories)]] as [
+          string,
+          string,
+        ][])
+      : []),
+    ["Followers", String(stats.followers)],
+    ["Languages", String(stats.languageCount)],
+    ["Days on GitHub", String(stats.daysOnGitHub)],
+    ["Last push", stats.lastPush ? formatFullDate(stats.lastPush) : "—"],
+  ];
+
+  const description = `GitHub stats: ${count(mainValue, total !== null ? "contribution" : "public repository", total !== null ? "contributions" : "public repositories")} ${mainCaption}, ${count(stats.stars, "star")} earned, ${count(stats.forks, "fork")}, ${count(stats.repositories, "public repository", "public repositories")}, ${count(stats.followers, "follower")}, ${count(stats.languageCount, "language")}, ${count(stats.daysOnGitHub, "day")} on GitHub.`;
+
+  const rowParts = rows.map(([label, value], index) => {
+    const top = STATS_ROWS_TOP + index * STATS_ROW_HEIGHT;
+
+    return [
+      `  <g class="rise" style="animation-delay:${(0.32 + index * 0.06).toFixed(2)}s">`,
+      `    <line x1="${STATS_ROWS_X}" y1="${top}" x2="${WIDTH - 28}" y2="${top}" stroke="${palette.line}" />`,
+      `    <text x="${STATS_ROWS_X}" y="${top + 23}" font-family="${SANS}" font-size="15" fill="${palette.ink}">${escapeXml(label)}</text>`,
+      `    <text x="${WIDTH - 28}" y="${top + 23}" text-anchor="end" font-family="${MONO}" font-size="12.5" fill="${palette.muted}">${escapeXml(value)}</text>`,
+      `  </g>`,
+    ].join("\n");
+  });
+
+  const rowsBottom = STATS_ROWS_TOP + rows.length * STATS_ROW_HEIGHT;
+
+  return [
+    openCard(palette, "GitHub stats", description, motion),
+    header(palette, "GITHUB STATS", "github.com/f-wafa"),
+    `  <g class="fade" style="animation-delay:0.1s">`,
+    `    <text x="28" y="78" font-family="${MONO}" font-size="10.5" letter-spacing="1.3" fill="${palette.muted}">${mainLabel}</text>`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.14s">`,
+    `    <text x="28" y="152" font-family="${SANS}" font-size="76" font-weight="600" style="font-variant-numeric:tabular-nums" fill="${palette.ink}">${mainValue}</text>`,
+    `    <text x="28" y="180" font-family="${SANS}" font-size="14" fill="${palette.muted}">${mainCaption}</text>`,
+    `  </g>`,
+    `  <g class="fade" style="animation-delay:0.26s">`,
+    `    <line x1="28" y1="196" x2="392" y2="196" stroke="${palette.line}" />`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.3s">`,
+    `    <text x="28" y="218" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Stars earned</text>`,
+    `    <text x="28" y="242" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${stats.stars}</text>`,
+    `  </g>`,
+    `  <g class="rise" style="animation-delay:0.36s">`,
+    `    <text x="210" y="218" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Forks</text>`,
+    `    <text x="210" y="242" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${stats.forks}</text>`,
+    `  </g>`,
+    ...rowParts,
+    `  <g class="fade" style="animation-delay:${(0.32 + rows.length * 0.06).toFixed(2)}s">`,
+    `    <line x1="${STATS_ROWS_X}" y1="${rowsBottom}" x2="${WIDTH - 28}" y2="${rowsBottom}" stroke="${palette.line}" />`,
+    `  </g>`,
+    footer(palette, `Member since ${formatMonthYear(stats.memberSince)}.`, updated),
+    "</svg>",
+  ].join("\n");
 }
