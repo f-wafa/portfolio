@@ -85,6 +85,16 @@ export function MoonIcon({ className }: IconProps) {
   );
 }
 
+export function DownloadIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M8 2.5v8" />
+      <path d="m4.5 7 3.5 3.5L11.5 7" />
+      <path d="M2.5 13.5h11" />
+    </Svg>
+  );
+}
+
 export function CopyIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
@@ -98,6 +108,15 @@ export function CheckIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
       <path d="m3 8.5 3 3 7-7" />
+    </Svg>
+  );
+}
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m4 4 8 8" />
+      <path d="M12 4 4 12" />
     </Svg>
   );
 }

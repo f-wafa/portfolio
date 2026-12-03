@@ -4,6 +4,7 @@ export type ProjectStory = {
   imageAlt: string;
   stack: string[];
   note: string;
+  demo?: "snippet";
 };
 
 // Screenshots are captures of the running project. Repositories without an
@@ -16,6 +17,7 @@ export const projectStories: Record<string, ProjectStory> = {
       "Code to Snippet turning a JavaScript function into a downloadable VS Code snippet file.",
     stack: ["Clipboard API", "File API", "Zero dependencies"],
     note: "The hard part is escaping: $, backslashes, and real tab stops have to survive the round trip without breaking jQuery, PHP, or template literals.",
+    demo: "snippet",
   },
   portfolio: {
     title: "This Portfolio",

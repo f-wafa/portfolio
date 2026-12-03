@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
+import { SnippetDemo } from "@/components/projects/snippet-demo";
 import { getCaseStudy } from "@/content/case-studies";
 import { projectStories } from "@/content/projects";
 import { formatMonthYear } from "@/lib/format";
@@ -27,6 +28,7 @@ export function ProjectRow({
   const story = projectStories[project.name];
   const caseStudy = getCaseStudy(project.name);
   const title = story?.title ?? project.name;
+  const featuredDemo = story?.demo === "snippet";
   const destination = project.liveUrl ?? project.url;
   const destinationLabel = destination
     .replace(/^https?:\/\//, "")
@@ -51,7 +53,11 @@ export function ProjectRow({
         </span>
       </div>
 
-      <div className="order-2 lg:order-none lg:col-span-7">
+      <div
+        className={`order-2 min-w-0 lg:order-none ${
+          featuredDemo ? "lg:col-span-5" : "lg:col-span-7"
+        }`}
+      >
         <h3 className="text-[clamp(1.5rem,3.4vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em]">
           {title}
         </h3>
@@ -107,7 +113,7 @@ export function ProjectRow({
               <ArrowUpRightIcon className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
             </a>
 
-            {project.liveUrl ? (
+            {project.liveUrl && !featuredDemo ? (
               <a
                 href={project.liveUrl}
                 target="_blank"
@@ -128,8 +134,12 @@ export function ProjectRow({
         </div>
       </div>
 
-      {story ? (
-        <div className="order-3 lg:order-none lg:col-span-4">
+      {featuredDemo ? (
+        <div className="order-3 min-w-0 lg:order-none lg:col-span-6">
+          <SnippetDemo />
+        </div>
+      ) : story ? (
+        <div className="order-3 min-w-0 lg:order-none lg:col-span-4">
           <a
             href={destination}
             target="_blank"

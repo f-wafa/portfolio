@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/reveal";
 import { SectionLabel } from "@/components/section-label";
-import { profile } from "@/content/profile";
+import { ToolsIndex } from "@/components/tools-index";
+import { toolEntries } from "@/content/tool-index";
 
 export function ToolsSection() {
   return (
@@ -27,33 +28,14 @@ export function ToolsSection() {
 
             <div className="lg:col-span-5 lg:pb-2">
               <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-muted">
-                Grouped by where they sit in the process. The list changes as
-                I learn.
+                Grouped by where they sit in the process. Open a name to see the
+                case study or note behind it. Names without an entry say so.
               </p>
             </div>
           </div>
         </Reveal>
 
-        <Reveal delay={0.05}>
-          <div className="mt-10 grid border-t border-line sm:grid-cols-3">
-            {profile.stack.map((group) => (
-              <div
-                key={group.label}
-                className="border-b border-line py-6 sm:border-b-0 sm:border-r sm:px-7 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0"
-              >
-                <h3 className="text-sm font-medium">{group.label}</h3>
-
-                <ul className="mt-4 space-y-1.5">
-                  {group.items.map((item) => (
-                    <li key={item} className="text-base leading-snug">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+        <ToolsIndex entries={toolEntries} />
       </div>
     </section>
   );
