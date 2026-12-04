@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRightIcon,
   CheckIcon,
+  ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
 } from "@/components/icons";
@@ -61,12 +62,15 @@ export function SnippetDemo() {
   const placeholdersLabelId = `${demoId}-placeholders-label`;
   const placeholdersHintId = `${demoId}-placeholders-hint`;
   const outputLabelId = `${demoId}-output-label`;
+  const panelId = `${demoId}-panel`;
 
+  const [open, setOpen] = useState(false);
   const [code, setCode] = useState(SAMPLE_CODE);
   const [keepPlaceholders, setKeepPlaceholders] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const timer = useRef<number | null>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   const { json, fileName } = useMemo(
     () => buildSnippetFile(code, SNIPPET, keepPlaceholders),
@@ -143,14 +147,47 @@ export function SnippetDemo() {
 
   return (
     <div className="rounded-sm border border-line bg-surface">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-          Live demo
-        </p>
-        <p className="font-mono text-[11px] text-muted">{fileName}</p>
-      </div>
+      <button
+        ref={toggleRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? "Close live demo" : "Open live demo"}
+        className={`group/toggle flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          open ? "border-b border-line" : ""
+        }`}
+      >
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
+            Live demo
+          </span>
+          <span className="hidden font-mono text-[11px] text-muted sm:inline">
+            {fileName}
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-muted transition-colors group-hover/toggle:text-accent">
+          {open ? "Close" : "Open"}
+          <ChevronDownIcon
+            className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </span>
+      </button>
 
-      <div className="space-y-4 p-4">
+      <div
+        id={panelId}
+        hidden={!open}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setOpen(false);
+            toggleRef.current?.focus();
+          }
+        }}
+        className="space-y-4 p-4"
+      >
         <div>
           <label
             htmlFor={codeId}
@@ -203,9 +240,12 @@ export function SnippetDemo() {
         </label>
 
         <div>
-          <p id={outputLabelId} className="font-mono text-[11px] text-muted">
-            Snippet file
-          </p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p id={outputLabelId} className="font-mono text-[11px] text-muted">
+              Snippet file
+            </p>
+            <p className="font-mono text-[11px] text-muted">{fileName}</p>
+          </div>
           <div
             role="region"
             aria-labelledby={outputLabelId}

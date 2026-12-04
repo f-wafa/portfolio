@@ -112,6 +112,14 @@ export function CheckIcon({ className }: IconProps) {
   );
 }
 
+export function ChevronDownIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m4 6 4 4 4-4" />
+    </Svg>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
