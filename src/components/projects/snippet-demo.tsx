@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRightIcon,
@@ -32,6 +33,14 @@ const FOCUS_RING =
 
 type Status = "idle" | "copied" | "error";
 
+type SnippetDemoProps = {
+  image: string;
+  imageAlt: string;
+  title: string;
+  destination: string;
+  destinationLabel: string;
+};
+
 function fallbackCopy(text: string) {
   const previous = document.activeElement as HTMLElement | null;
   const helper = document.createElement("textarea");
@@ -55,7 +64,13 @@ function fallbackCopy(text: string) {
   return copied;
 }
 
-export function SnippetDemo() {
+export function SnippetDemo({
+  image,
+  imageAlt,
+  title,
+  destination,
+  destinationLabel,
+}: SnippetDemoProps) {
   const demoId = useId();
   const codeId = `${demoId}-code`;
   const placeholdersId = `${demoId}-placeholders`;
@@ -146,7 +161,7 @@ export function SnippetDemo() {
   }
 
   return (
-    <div className="rounded-sm border border-line bg-surface">
+    <div className="overflow-hidden rounded-sm border border-line bg-surface">
       <button
         ref={toggleRef}
         type="button"
@@ -154,9 +169,7 @@ export function SnippetDemo() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? "Close live demo" : "Open live demo"}
-        className={`group/toggle flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          open ? "border-b border-line" : ""
-        }`}
+        className="group/toggle flex min-h-11 w-full items-center justify-between gap-3 border-b border-line px-4 py-3 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
@@ -175,6 +188,33 @@ export function SnippetDemo() {
           />
         </span>
       </button>
+
+      {!open ? (
+        <a
+          href={destination}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${title} at ${destinationLabel}`}
+          className="project-shot group/shot block bg-surface transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className="flex h-8 items-center justify-between gap-3 border-b border-line px-3">
+            <span className="truncate font-mono text-[11px] text-muted">
+              {destinationLabel}
+            </span>
+            <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover/shot:text-accent" />
+          </span>
+          <span className="block bg-paper">
+            <Image
+              src={image}
+              alt={imageAlt}
+              width={1207}
+              height={952}
+              sizes="(min-width: 1024px) 50vw, calc(100vw - 2.5rem)"
+              className="shot-print block aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] dark:brightness-[.94]"
+            />
+          </span>
+        </a>
+      ) : null}
 
       <div
         id={panelId}

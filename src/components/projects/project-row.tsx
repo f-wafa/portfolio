@@ -134,9 +134,15 @@ export function ProjectRow({
         </div>
       </div>
 
-      {featuredDemo ? (
+      {featuredDemo && story ? (
         <div className="order-3 min-w-0 lg:order-none lg:col-span-6">
-          <SnippetDemo />
+          <SnippetDemo
+            image={story.image}
+            imageAlt={story.imageAlt}
+            title={title}
+            destination={destination}
+            destinationLabel={destinationLabel}
+          />
         </div>
       ) : story ? (
         <div className="order-3 min-w-0 lg:order-none lg:col-span-4">
