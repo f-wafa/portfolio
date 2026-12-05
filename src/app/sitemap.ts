@@ -27,11 +27,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...notes.map((note) => ({
       url: `${siteUrl}/notes/${note.slug}`,
+      lastModified: note.date,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
     ...caseStudies.map((study) => ({
       url: `${siteUrl}/work/${study.slug}`,
+      lastModified: study.updated,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

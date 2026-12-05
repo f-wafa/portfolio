@@ -73,6 +73,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Creates the production build |
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
+| `npm run typecheck` | Checks types with `tsc --noEmit` |
 
 The build uses Cache Components and Partial Prefetching, both enabled in `next.config.ts`.
 
@@ -129,13 +130,23 @@ Two things can fail, and both have an honest fallback:
 
 `GITHUB_TOKEN` is optional. Without it, requests are unauthenticated and limited to 60 per hour.
 
+### README cards
+
+The same data draws three SVG cards that the README can embed. They are routes in this repo, not a third-party service:
+
+- `/readme/stats.svg` for contributions, stars, and repositories
+- `/readme/languages.svg` for the language split
+- `/readme/streak.svg` for the current and longest streak
+
+Each route takes `?theme=dark` and `?motion=off`. The card is drawn at 800×300, carries its own copy of the site palette, and uses system font stacks, because an SVG loaded through `<img>` cannot read CSS variables or fetch a webfont. The data still comes from the hourly cache; the routes set a strict `Cache-Control` so GitHub's camo proxy re-reads the card instead of holding a stale copy.
+
 ## Editing content
 
 - `src/content/profile.ts` holds the name, email, social links, and the three tool groups.
 - `src/content/status.ts` is the only file to change when availability changes.
 - `src/content/sections.ts` sets the order and labels in the header, mobile menu, and footer.
 - `src/content/projects.ts` adds a screenshot, alt text, stack tags, and a note for a known repository.
-- `src/content/case-studies.ts` holds the long-form case studies. The `project` field must match the repository name so the Work row links to it.
+- `src/content/case-studies.ts` holds the long-form case studies. The `project` field must match the repository name so the Work row links to it, and `updated` feeds `lastModified` in the sitemap.
 - `src/content/notes.ts` holds the build log, newest first.
 - `src/lib/github.ts` holds `REPO_COPY`, the verified descriptions for the published projects, plus the fallback snapshot.
 - `src/app/cv/page.tsx` and `public/cv/faiz-syaiful-wafa-cv.pdf` hold the CV.

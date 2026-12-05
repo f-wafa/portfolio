@@ -8,6 +8,7 @@ export type CaseStudy = {
   summary: string;
   role: string;
   year: string;
+  updated: string;
   stack: string[];
   source: string;
   live: string | null;
@@ -27,6 +28,7 @@ export const caseStudies: CaseStudy[] = [
       "A browser tool that turns plain code into a VS Code snippet file. The interesting part is not the interface. It is the round trip: the code has to come out exactly as it went in.",
     role: "Design and build",
     year: "2026",
+    updated: "2026-11-30",
     stack: ["HTML", "CSS", "JavaScript", "Clipboard API", "File API"],
     source: "https://github.com/f-wafa/code-to-snippet",
     live: "https://f-wafa.github.io/code-to-snippet/",
@@ -117,6 +119,7 @@ export const caseStudies: CaseStudy[] = [
       "One page, a CV, and a public trail. The design is editorial, but the engineering rule is simpler: the page should still work when GitHub, WebGL, or JavaScript does not.",
     role: "Design, front end, content",
     year: "2026",
+    updated: "2026-11-30",
     stack: ["Next.js", "TypeScript", "React Three Fiber", "Tailwind CSS", "GitHub API"],
     source: "https://github.com/f-wafa/portfolio",
     live: null,
