@@ -11,6 +11,52 @@ export type Note = {
 
 export const notes: Note[] = [
   {
+    slug: "the-card-i-serve-myself",
+    title: "The card I serve myself",
+    date: "2026-12-05",
+    project: "portfolio",
+    summary:
+      "The stats card in the README is drawn by this site. Three SVG routes, one palette, and a cache header that fights GitHub's proxy.",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Most README stats cards come from someone else's server. Mine comes from this one: three routes under /readme that read the same cached GitHub data as the home page and return an SVG.",
+      },
+      {
+        type: "heading",
+        text: "Three routes, one shape",
+      },
+      {
+        type: "paragraph",
+        text: "Stats, languages, and streak each have a route. All three accept theme=dark and motion=off, and all three draw at 800 by 300. That is the size the card is displayed at, so the viewBox is not scaled down and the text stays readable.",
+      },
+      {
+        type: "paragraph",
+        text: "The card cannot use the site's fonts or tokens. An SVG inside an img element cannot fetch a webfont and cannot read a CSS variable, so the palette is copied into the renderer and the text falls back to the reader's system sans and mono.",
+      },
+      {
+        type: "heading",
+        text: "The cache is two caches",
+      },
+      {
+        type: "paragraph",
+        text: "GitHub calls stay behind the hourly cache, so a busy README does not spend the API limit. The response itself sets no-store and must-revalidate, because GitHub's camo proxy follows the origin headers and will happily serve a day-old copy of the card otherwise.",
+      },
+      {
+        type: "paragraph",
+        text: "That combination is the trade-off. Every view of the README can reach this origin, but the expensive part, the GitHub request, still runs once an hour.",
+      },
+      {
+        type: "quote",
+        text: "A card you host is a card you can fix.",
+      },
+      {
+        type: "paragraph",
+        text: "Next: share one renderer between the card and the GitHub section, so the two cannot drift apart.",
+      },
+    ],
+  },
+  {
     slug: "the-theme-switch-is-a-circle",
     title: "The theme switch is a circle",
     date: "2026-11-30",
