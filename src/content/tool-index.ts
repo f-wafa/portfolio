@@ -14,9 +14,8 @@ export type ToolEntry = {
   receipts: ToolReceipt[];
 };
 
-// The kit uses the names a person would type. Case studies sometimes list the
-// underlying technology instead ("HTML" for HTML5, "React Three Fiber" for
-// React), so the index matches those spellings without guessing at usage.
+// The kit uses the names a person would type, but case studies sometimes say
+// "HTML" or "React Three Fiber", so the index matches those spellings too.
 const STACK_ALIASES: Record<string, readonly string[]> = {
   HTML5: ["html", "html5"],
   CSS3: ["css", "css3"],

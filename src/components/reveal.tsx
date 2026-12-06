@@ -17,9 +17,8 @@ export function Reveal({
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    // Only hide what the visitor cannot see yet. A second effect run can land
-    // after the browser restored a scroll position or jumped to a hash, so any
-    // pending state from the first run is cleared before bailing out.
+    // Skip elements already in view; a second effect run can land after a restored
+    // scroll or a hash jump, so clear the pending state first.
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !("IntersectionObserver" in window) ||

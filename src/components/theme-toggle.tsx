@@ -27,9 +27,8 @@ export function ThemeToggle() {
       const rect = button.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
-      // Mobile URL bars make the visual and layout viewports disagree. Cover
-      // the larger one, plus a small margin, so the disc never stops short of
-      // a bottom corner.
+      // Mobile URL bars make the two viewports disagree; cover the larger one
+      // plus a margin so the disc reaches the bottom corners.
       const width = Math.max(window.innerWidth, root.clientWidth);
       const height = Math.max(window.innerHeight, root.clientHeight);
       const reach = Math.hypot(

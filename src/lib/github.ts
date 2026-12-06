@@ -183,11 +183,8 @@ function sortProjects(projects: Project[]) {
   });
 }
 
-// The repositories endpoint only reports a primary language. The languages
-// endpoint reports bytes per language, which is the number the chart needs.
-// A single failed call drops the whole byte measure instead of mixing a
-// partial total with full repositories, and the chart falls back to counting
-// repositories by primary language.
+// The repos endpoint gives one primary language; the languages endpoint gives
+// bytes. One failed call drops the whole measure so the chart can fall back.
 async function fetchRepoLanguages(
   repos: GitHubRepo[],
   headers: HeadersInit,
@@ -321,9 +318,8 @@ async function fetchSnapshot(): Promise<Snapshot> {
         .map(toProject),
     );
 
-    // Language share covers every public repository, including the scratch
-    // ones kept out of the project list, but never forks, archived copies, or
-    // the profile README repository.
+    // Language share covers every public repo, including scratch ones hidden from
+    // the project list, but never forks, archives, or the profile README repo.
     const languageRepos = repos.filter(
       (repo) => !repo.fork && !repo.archived && repo.name !== USERNAME,
     );
@@ -452,9 +448,8 @@ type GitHubCommit = {
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
-// A commit called "1.3" says nothing to a visitor. Drop pure version
-// messages, including typos with repeated dots, so the feed only shows
-// commits that describe a change.
+// A commit called "1.3" says nothing to a visitor, so the feed skips pure
+// version messages, including typos with repeated dots.
 const VERSION_BUMP = /^v?\d+(?:\.+\d+)*$/i;
 
 const RECENT_WEEKS = 14;
@@ -497,10 +492,8 @@ function buildRecentWeeks(
   return days;
 }
 
-// The public contribution graph is HTML, not API. The parser only trusts the
-// day cells and the "contributions in the last year" line, and returns null
-// when GitHub changes the markup, so the page can drop the numbers instead of
-// guessing them.
+// The contribution graph is HTML, not API. Only the day cells and the yearly
+// total are trusted; changed markup returns null so the page drops the numbers.
 function parseContributions(html: string): ContributionSummary | null {
   const cells: ContributionDay[] = [];
 

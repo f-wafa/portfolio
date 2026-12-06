@@ -85,10 +85,8 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 const DONUT_ROTATION =
   -90 + (DONUT_GAP / DONUT_CIRCUMFERENCE) * 180;
 
-// One entrance, then the card is still. CSS in an SVG loaded through <img>
-// still runs, so the README gets motion without a script or a font. The route
-// serves ?motion=off for readers or clients that should get the final frame
-// immediately.
+// One entrance, then still. CSS runs inside an SVG loaded through <img>, so the
+// README gets motion without a script; ?motion=off serves the final frame.
 const MOTION_STYLE = `  <defs>
     <style type="text/css">
       @keyframes arc { from { stroke-dasharray: 0 ${DONUT_CIRCUMFERENCE.toFixed(2)}; } }
@@ -401,9 +399,8 @@ export function buildStatsSvg(
 ) {
   const palette = PALETTES[theme];
   const updated = `${stats.stale ? "Cached" : "Updated"} ${formatUpdated(stats.fetchedAt)}`;
-  // The yearly total comes from the public contribution graph, which can be
-  // unavailable. Falling back to the repository count keeps the card honest:
-  // the label changes with the number instead of showing a made-up figure.
+  // The yearly total can be unavailable, so the card falls back to the repository
+  // count and changes the label with it instead of inventing a figure.
   const total = activity.streak?.total ?? null;
   const mainValue = total ?? stats.repositories;
   const mainLabel =
@@ -421,7 +418,7 @@ export function buildStatsSvg(
     ["Followers", String(stats.followers)],
     ["Languages", String(stats.languageCount)],
     ["Days on GitHub", String(stats.daysOnGitHub)],
-    ["Last push", stats.lastPush ? formatFullDate(stats.lastPush) : "—"],
+    ["Last push", stats.lastPush ? formatFullDate(stats.lastPush) : "n/a"],
   ];
 
   const description = `GitHub stats: ${count(mainValue, total !== null ? "contribution" : "public repository", total !== null ? "contributions" : "public repositories")} ${mainCaption}, ${count(stats.stars, "star")} earned, ${count(stats.forks, "fork")}, ${count(stats.repositories, "public repository", "public repositories")}, ${count(stats.followers, "follower")}, ${count(stats.languageCount, "language")}, ${count(stats.daysOnGitHub, "day")} on GitHub.`;

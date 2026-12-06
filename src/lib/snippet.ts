@@ -1,6 +1,5 @@
-// The converter below is ported from the published tool at
-// github.com/f-wafa/code-to-snippet so the portfolio demo and the real app
-// escape a snippet the same way. Keep the two in sync if the tool changes.
+// Ported from the published tool at github.com/f-wafa/code-to-snippet.
+// Keep both escaping paths in sync if that tool changes.
 
 const BACKSLASH = "\\";
 
@@ -81,11 +80,7 @@ function isSnippetPlaceholder(inner: string): boolean {
   return next === undefined || next === ":" || next === "/" || next === "|";
 }
 
-/**
- * Turn one line of plain code into snippet body text.
- * Literal backslashes are doubled and non-syntax dollars escaped, because
- * VS Code would otherwise interpret them.
- */
+/** Escape a line so VS Code does not read backslashes or non-syntax dollars as syntax. */
 export function toSnippetText(
   line: string,
   keepPlaceholders: boolean,
