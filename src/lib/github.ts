@@ -422,6 +422,9 @@ export type ContributionDay = {
 export type ContributionSummary = {
   current: number;
   longest: number;
+  longestStart: string | null;
+  longestEnd: string | null;
+  longestOpen: boolean;
   total: number | null;
   activeDays: number;
   recentActiveDays: number;
@@ -526,14 +529,32 @@ function parseContributions(html: string): ContributionSummary | null {
   }
 
   let longest = 0;
+  let longestStart: string | null = null;
+  let longestEnd: string | null = null;
   let run = 0;
+  let runStart: string | null = null;
   let previous: string | null = null;
 
   for (const date of activeDates) {
-    run = previous && shiftDay(previous, 1) === date ? run + 1 : 1;
-    if (run > longest) longest = run;
+    if (previous && shiftDay(previous, 1) === date) {
+      run += 1;
+    } else {
+      run = 1;
+      runStart = date;
+    }
+    // A later run wins a tie, so the current streak is preferred when it matches.
+    if (run >= longest) {
+      longest = run;
+      longestStart = runStart;
+      longestEnd = date;
+    }
     previous = date;
   }
+
+  const longestOpen =
+    longest > 0 &&
+    current === longest &&
+    (longestEnd === today || longestEnd === shiftDay(today, -1));
 
   const total = html.match(/([0-9,]+)\s+contributions?\s+in the last year/);
   const days = buildRecentWeeks(levels, today, RECENT_WEEKS);
@@ -542,6 +563,9 @@ function parseContributions(html: string): ContributionSummary | null {
   return {
     current,
     longest,
+    longestStart,
+    longestEnd,
+    longestOpen,
     total: total ? Number(total[1].replace(/,/g, "")) : null,
     activeDays: activeDates.length,
     recentActiveDays: days.filter((day) => day.level > 0).length,

@@ -268,11 +268,19 @@ export function buildStreakSvg(
   const palette = PALETTES[theme];
   const streak = activity.streak;
   const updated = `Updated ${formatUpdated(activity.fetchedAt)}`;
+  const longestRange =
+    streak && streak.longestStart && streak.longestEnd
+      ? streak.longestOpen
+        ? `${formatFullDate(streak.longestStart)} to now`
+        : streak.longestStart === streak.longestEnd
+          ? formatFullDate(streak.longestStart)
+          : `${formatFullDate(streak.longestStart)} to ${formatFullDate(streak.longestEnd)}`
+      : null;
   const description = streak
     ? `Current streak ${count(streak.current, "day")}, longest ${count(
         streak.longest,
         "day",
-      )}, ${count(streak.activeDays30, "active day")} in the last 30, ${count(
+      )}${longestRange ? ` (${longestRange})` : ""}, ${count(streak.activeDays30, "active day")} in the last 30, ${count(
         streak.recentActiveDays,
         "active day",
       )} in the last 14 weeks.`
@@ -370,6 +378,11 @@ export function buildStreakSvg(
     `  <g class="rise" style="animation-delay:0.3s">`,
     `    <text x="28" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Longest streak</text>`,
     `    <text x="28" y="232" font-family="${SANS}" font-size="20" font-weight="600" fill="${palette.ink}">${count(streak.longest, "day")}</text>`,
+    ...(longestRange
+      ? [
+          `    <text x="28" y="250" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">${escapeXml(longestRange)}</text>`,
+        ]
+      : []),
     `  </g>`,
     `  <g class="rise" style="animation-delay:0.36s">`,
     `    <text x="218" y="204" font-family="${MONO}" font-size="10.5" fill="${palette.muted}">Active days, 30</text>`,

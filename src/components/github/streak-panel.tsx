@@ -1,4 +1,5 @@
 import { FLAME_PATH } from "@/lib/flame";
+import { formatFullDate } from "@/lib/format";
 import type { ContributionSummary } from "@/lib/github";
 
 const LEVEL_CLASS = [
@@ -26,6 +27,15 @@ export function StreakPanel({ streak }: { streak: ContributionSummary | null }) 
       </div>
     );
   }
+
+  const longestRange =
+    streak.longestStart && streak.longestEnd
+      ? streak.longestOpen
+        ? `${formatFullDate(streak.longestStart)} to now`
+        : streak.longestStart === streak.longestEnd
+          ? formatFullDate(streak.longestStart)
+          : `${formatFullDate(streak.longestStart)} to ${formatFullDate(streak.longestEnd)}`
+      : null;
 
   return (
     <div>
@@ -57,6 +67,11 @@ export function StreakPanel({ streak }: { streak: ContributionSummary | null }) 
           <dd className="mt-1.5 text-lg font-medium tabular-nums">
             {streak.longest} {streak.longest === 1 ? "day" : "days"}
           </dd>
+          {longestRange ? (
+            <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-muted">
+              {longestRange}
+            </p>
+          ) : null}
         </div>
         <div className="bg-paper py-4 pl-4">
           <dt className="font-mono text-[11px] leading-relaxed text-muted">
