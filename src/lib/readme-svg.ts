@@ -1,5 +1,10 @@
 import { FLAME_PATH } from "@/lib/flame";
-import { formatBytes, formatFullDate, formatMonthYear } from "@/lib/format";
+import {
+  formatBytes,
+  formatDateRange,
+  formatFullDate,
+  formatMonthYear,
+} from "@/lib/format";
 import type { ContributionSummary, GitHubStats } from "@/lib/github";
 import { formatShare, groupLanguages } from "@/lib/language-slices";
 
@@ -268,14 +273,13 @@ export function buildStreakSvg(
   const palette = PALETTES[theme];
   const streak = activity.streak;
   const updated = `Updated ${formatUpdated(activity.fetchedAt)}`;
-  const longestRange =
-    streak && streak.longestStart && streak.longestEnd
-      ? streak.longestOpen
-        ? `${formatFullDate(streak.longestStart)} to now`
-        : streak.longestStart === streak.longestEnd
-          ? formatFullDate(streak.longestStart)
-          : `${formatFullDate(streak.longestStart)} to ${formatFullDate(streak.longestEnd)}`
-      : null;
+  const longestRange = streak
+    ? formatDateRange(
+        streak.longestStart,
+        streak.longestEnd,
+        streak.longestOpen,
+      )
+    : null;
   const description = streak
     ? `Current streak ${count(streak.current, "day")}, longest ${count(
         streak.longest,

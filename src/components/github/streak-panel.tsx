@@ -1,5 +1,5 @@
 import { FLAME_PATH } from "@/lib/flame";
-import { formatFullDate } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 import type { ContributionSummary } from "@/lib/github";
 
 const LEVEL_CLASS = [
@@ -28,14 +28,11 @@ export function StreakPanel({ streak }: { streak: ContributionSummary | null }) 
     );
   }
 
-  const longestRange =
-    streak.longestStart && streak.longestEnd
-      ? streak.longestOpen
-        ? `${formatFullDate(streak.longestStart)} to now`
-        : streak.longestStart === streak.longestEnd
-          ? formatFullDate(streak.longestStart)
-          : `${formatFullDate(streak.longestStart)} to ${formatFullDate(streak.longestEnd)}`
-      : null;
+  const longestRange = formatDateRange(
+    streak.longestStart,
+    streak.longestEnd,
+    streak.longestOpen,
+  );
 
   return (
     <div>

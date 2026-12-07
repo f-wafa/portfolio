@@ -15,6 +15,20 @@ export function formatFullDate(iso: string) {
   }).format(new Date(iso));
 }
 
+// A run that is still going reads "to now" rather than an end date that would
+// be wrong the next day. A run that never spanned two days collapses to a date.
+// Returning null keeps both callers from printing half a range.
+export function formatDateRange(
+  start: string | null,
+  end: string | null,
+  open = false,
+) {
+  if (!start || !end) return null;
+  if (open) return `${formatFullDate(start)} to now`;
+  if (start === end) return formatFullDate(start);
+  return `${formatFullDate(start)} to ${formatFullDate(end)}`;
+}
+
 // GitHub counts language bytes with base 1024. One decimal only below 10 so
 // the chart's center reads as a figure, not a measurement.
 export function formatBytes(bytes: number) {
