@@ -11,6 +11,40 @@ export type Note = {
 
 export const notes: Note[] = [
   {
+    slug: "one-range-two-cards",
+    title: "One range, two cards",
+    date: "2026-12-08",
+    project: "portfolio",
+    summary:
+      "The streak range was written twice, in the panel and in the README card. One function writes it now, and it treats a running streak as a range with no end date.",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "The longest streak prints a date range under the number. The README card prints the same range inside its SVG. Both read the same hourly summary, but each had its own copy of the words, down to the order of the checks.",
+      },
+      {
+        type: "heading",
+        text: "A running streak has no end date",
+      },
+      {
+        type: "paragraph",
+        text: "When the run is still going, the range ends with \"to now\" rather than the last active day. A card can be an hour old, and a date printed for a streak that is still moving reads as a stop. The words should stay true for as long as the card is cached.",
+      },
+      {
+        type: "paragraph",
+        text: "A run that never reached a second day collapses to one date, and a missing range returns null, so neither view prints half a sentence while the graph is unavailable.",
+      },
+      {
+        type: "quote",
+        text: "Two views of one number should not need two sentences.",
+      },
+      {
+        type: "paragraph",
+        text: "Next: share the rest of the streak markup, not only the range, so the panel and the card cannot drift apart in layout either.",
+      },
+    ],
+  },
+  {
     slug: "the-card-i-serve-myself",
     title: "The card I serve myself",
     date: "2026-12-05",
