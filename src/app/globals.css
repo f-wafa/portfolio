@@ -273,51 +273,62 @@
   }
 }
 
-/* Project thumbnails read as a halftone print until the pointer or keyboard
-   reaches the card, then the dots widen and the color screenshot surfaces.
-   The mask is only applied on devices that can hover, so touch screens keep
-   the full color preview. */
-@property --shot-dot {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 3.1px;
+/* Project thumbnails stay sharp at rest: the work is the proof, not the
+   texture. On hover the screenshot gains its colour and a fine halftone veil,
+   so the print idea is a reward instead of a filter over the only readable
+   frame. The veil is a separate layer, not a mask, so the screenshot is never
+   dimmed while someone is trying to read it. */
+.shot-print {
+  --shot-brightness: 1;
+  filter: grayscale(0.22) contrast(1.02) brightness(var(--shot-brightness));
+  transition:
+    filter 460ms ease,
+    transform 500ms ease;
+}
+
+.dark .shot-print {
+  --shot-brightness: 0.94;
+}
+
+.shot-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: radial-gradient(
+    circle,
+    rgb(23 21 18 / 0.13) 0.7px,
+    transparent 1.1px
+  );
+  background-size: 5px 5px;
+  mix-blend-mode: multiply;
+  transition: opacity 420ms ease;
+}
+
+.dark .shot-veil {
+  background-image: radial-gradient(
+    circle,
+    rgb(253 251 246 / 0.1) 0.7px,
+    transparent 1.1px
+  );
+  mix-blend-mode: screen;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .shot-print {
-    --shot-brightness: 1;
-    filter: grayscale(1) contrast(1.08) brightness(var(--shot-brightness));
-    -webkit-mask-image: radial-gradient(
-      circle at 50% 50%,
-      #000 var(--shot-dot, 3.1px),
-      transparent calc(var(--shot-dot, 3.1px) + 0.6px)
-    );
-    mask-image: radial-gradient(
-      circle at 50% 50%,
-      #000 var(--shot-dot, 3.1px),
-      transparent calc(var(--shot-dot, 3.1px) + 0.6px)
-    );
-    -webkit-mask-size: 6px 6px;
-    mask-size: 6px 6px;
-    transition:
-      --shot-dot 560ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 460ms ease,
-      transform 500ms ease;
-  }
-
-  .dark .shot-print {
-    --shot-brightness: 0.94;
-  }
-
   .project-shot:hover .shot-print,
   .project-shot:focus-visible .shot-print {
-    --shot-dot: 4.4px;
     filter: grayscale(0) contrast(1) brightness(var(--shot-brightness));
+  }
+
+  .project-shot:hover .shot-veil,
+  .project-shot:focus-visible .shot-veil {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shot-print {
+  .shot-print,
+  .shot-veil {
     transition: none;
   }
 }
@@ -325,8 +336,10 @@
 @media print {
   .shot-print {
     filter: none;
-    -webkit-mask-image: none;
-    mask-image: none;
+  }
+
+  .shot-veil {
+    display: none;
   }
 }
 

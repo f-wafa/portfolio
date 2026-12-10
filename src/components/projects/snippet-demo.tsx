@@ -203,15 +203,17 @@ export function SnippetDemo({
             </span>
             <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover/shot:text-accent" />
           </span>
-          <span className="block bg-paper">
+          <span className="relative block bg-paper">
             <Image
               src={image}
               alt={imageAlt}
               width={1207}
               height={952}
-              sizes="(min-width: 1024px) 50vw, calc(100vw - 2.5rem)"
-              className="shot-print block aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] dark:brightness-[.94]"
+              quality={90}
+              sizes="(min-width: 1024px) 58vw, calc(100vw - 2.5rem)"
+              className="shot-print block aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] lg:aspect-[16/10]"
             />
+            <span aria-hidden="true" className="shot-veil" />
           </span>
         </a>
       ) : null}
