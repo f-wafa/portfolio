@@ -195,7 +195,7 @@ export function ProjectRow({
                     height={952}
                     quality={90}
                     sizes="(min-width: 1024px) 58vw, calc(100vw - 2.5rem)"
-                    className="shot-print block aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] lg:aspect-[16/10]"
+                    className="shot-print block aspect-[4/3] w-full object-cover object-center lg:aspect-[16/10]"
                   />
                   <span aria-hidden="true" className="shot-veil" />
                 </span>

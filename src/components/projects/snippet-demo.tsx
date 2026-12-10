@@ -211,7 +211,7 @@ export function SnippetDemo({
               height={952}
               quality={90}
               sizes="(min-width: 1024px) 58vw, calc(100vw - 2.5rem)"
-              className="shot-print block aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] lg:aspect-[16/10]"
+              className="shot-print block aspect-[4/3] w-full object-cover object-center lg:aspect-[16/10]"
             />
             <span aria-hidden="true" className="shot-veil" />
           </span>
@@ -305,21 +305,48 @@ export function SnippetDemo({
             type="button"
             onClick={copyJson}
             disabled={isEmpty}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-accent px-4 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none ${FOCUS_RING}`}
+            className={`press inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none ${FOCUS_RING}`}
           >
-            {status === "copied" ? (
-              <CheckIcon className="h-4 w-4" />
-            ) : (
-              <CopyIcon className="h-4 w-4" />
-            )}
-            {status === "copied" ? "Copied" : "Copy JSON"}
+            <span className="grid h-4 w-4 place-items-center" aria-hidden="true">
+              <CopyIcon
+                className={`col-start-1 row-start-1 h-4 w-4 transition-opacity duration-150 ${
+                  status === "copied" ? "opacity-0" : "opacity-100"
+                }`}
+              />
+              <CheckIcon
+                className={`col-start-1 row-start-1 h-4 w-4 ${
+                  status === "copied" ? "copy-pop" : "opacity-0"
+                }`}
+              />
+            </span>
+
+            {/* One grid cell for both labels keeps the button width stable
+                when it flips to the confirmation. */}
+            <span className="grid text-left">
+              <span
+                aria-hidden={status === "copied"}
+                className={`col-start-1 row-start-1 transition-opacity duration-150 ${
+                  status === "copied" ? "opacity-0" : "opacity-100"
+                }`}
+              >
+                Copy JSON
+              </span>
+              <span
+                aria-hidden={status !== "copied"}
+                className={`col-start-1 row-start-1 transition-opacity duration-150 ${
+                  status === "copied" ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                Copied
+              </span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={downloadJson}
             disabled={isEmpty}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm border border-ink px-4 text-sm font-medium transition-colors hover:bg-ink hover:text-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none ${FOCUS_RING}`}
+            className={`press inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none ${FOCUS_RING}`}
           >
             <DownloadIcon className="h-4 w-4" />
             Download

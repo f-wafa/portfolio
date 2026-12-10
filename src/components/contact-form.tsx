@@ -81,7 +81,7 @@ export function ContactForm() {
         <button
           type="submit"
           aria-describedby="contact-form-note"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto"
+          className="press inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-accent-contrast hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto"
         >
           Open email draft
         </button>

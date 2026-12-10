@@ -22,13 +22,13 @@ export default function NotFound() {
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="press inline-flex min-h-12 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-accent-contrast hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Back to the portfolio
         </Link>
         <Link
           href="/#work"
-          className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink px-5 text-sm font-medium transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="press inline-flex min-h-12 items-center justify-center rounded-sm border border-ink px-5 text-sm font-medium hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           See the work
         </Link>

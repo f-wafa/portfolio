@@ -13,6 +13,9 @@
   --accent-hover: #9c3112;
   --accent-contrast: #fdfbf6;
   --selection: #efd4c7;
+  /* One out-curve for every entrance and press, matching the reveal keyframes
+     below, so new motion belongs to the same family instead of a parallel one. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   /* Language chart: the dominant language takes the accent, the rest step
      through muted earth tones so the donut stays one system, not a rainbow.
      Every value clears 3:1 against the paper. */
@@ -271,23 +274,117 @@
   .skip-link:focus {
     transform: translateY(0);
   }
+
+  /* Press feedback for buttons and button-like links. The 3% dip is the same
+     everywhere, instead of only the demo buttons nudging a pixel. Colour still
+     transitions on the same beat; the transform is what the hand feels. */
+  .press {
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .press:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  /* The hero's secondary lines arrive after the headline. The h1 and the 3D
+     visual are deliberately left alone: the headline is the LCP element and
+     must be readable at first paint. */
+  .hero-arrive {
+    animation: hero-arrive 320ms var(--ease-out) both;
+  }
+
+  @keyframes hero-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The copied state's check mark lands instead of blinking into place. */
+  .copy-pop {
+    animation: copy-pop 180ms var(--ease-out) both;
+  }
+
+  @keyframes copy-pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* Disclosure used by the tools index. Height is the documented exception to
+     the transform-only rule; the 0fr -> 1fr grid row needs no measurement. */
+  .accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 220ms var(--ease-out),
+      opacity 180ms var(--ease-out);
+  }
+
+  .accordion[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .accordion > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press:not(:disabled):active {
+      transform: none;
+    }
+
+    .hero-arrive {
+      animation: none;
+    }
+
+    .copy-pop {
+      animation: none;
+    }
+
+    .accordion {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .hero-arrive {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
-/* Project thumbnails stay sharp at rest: the work is the proof, not the
-   texture. On hover the screenshot gains its colour and a fine halftone veil,
-   so the print idea is a reward instead of a filter over the only readable
-   frame. The veil is a separate layer, not a mask, so the screenshot is never
-   dimmed while someone is trying to read it. */
+/* Project thumbnails show the work in full colour: the old 22% desaturation
+   was nearly invisible at rest and made the hover read as no change at all.
+   Hover now lifts the screenshot a little and fades the halftone veil in.
+   Both are compositor properties (scale and opacity), so the motion stays
+   smooth on a large image. Dark mode dims the capture once with opacity
+   instead of animating a filter, which was the source of the stutter. */
 .shot-print {
-  --shot-brightness: 1;
-  filter: grayscale(0.22) contrast(1.02) brightness(var(--shot-brightness));
-  transition:
-    filter 460ms ease,
-    transform 500ms ease;
+  transform-origin: center;
+  transition: scale 400ms var(--ease-out);
 }
 
 .dark .shot-print {
-  --shot-brightness: 0.94;
+  opacity: 0.94;
 }
 
 .shot-veil {
@@ -302,7 +399,7 @@
   );
   background-size: 5px 5px;
   mix-blend-mode: multiply;
-  transition: opacity 420ms ease;
+  transition: opacity 320ms var(--ease-out);
 }
 
 .dark .shot-veil {
@@ -317,7 +414,7 @@
 @media (hover: hover) and (pointer: fine) {
   .project-shot:hover .shot-print,
   .project-shot:focus-visible .shot-print {
-    filter: grayscale(0) contrast(1) brightness(var(--shot-brightness));
+    scale: 1.03;
   }
 
   .project-shot:hover .shot-veil,
@@ -327,7 +424,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shot-print,
+  .project-shot:hover .shot-print,
+  .project-shot:focus-visible .shot-print {
+    scale: 1;
+  }
+
+  .shot-print {
+    transition: none;
+  }
+
   .shot-veil {
     transition: none;
   }
@@ -335,7 +440,7 @@
 
 @media print {
   .shot-print {
-    filter: none;
+    opacity: 1;
   }
 
   .shot-veil {

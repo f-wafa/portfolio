@@ -216,7 +216,9 @@ export function ToolsIndex({ entries }: { entries: ToolEntry[] }) {
 
                       <div
                         id={id}
-                        hidden={!expanded}
+                        inert={!expanded}
+                        data-open={expanded}
+                        className="accordion"
                         onKeyDown={(event) => {
                           if (event.key === "Escape") {
                             event.preventDefault();
@@ -225,47 +227,49 @@ export function ToolsIndex({ entries }: { entries: ToolEntry[] }) {
                           }
                         }}
                       >
-                        {expanded ? (
-                          <div className="border-b border-line/70">
-                            {count > 0 ? (
-                              <ul className="border-l border-accent/50 pl-3">
-                                {entry.receipts.map((receipt, index) => (
-                                  <li key={receipt.href}>
-                                    <Link
-                                      href={receipt.href}
-                                      className={`group/receipt flex min-h-11 items-baseline justify-between gap-3 py-2 text-sm transition-colors hover:text-accent ${FOCUS_RING}`}
-                                    >
-                                      <span className="flex min-w-0 items-baseline gap-2">
-                                        <span className="font-mono text-[11px] tabular-nums text-muted">
-                                          {String(index + 1).padStart(2, "0")}
-                                        </span>
-                                        <span className="leading-snug">
-                                          {receipt.label}
-                                        </span>
+                        <div
+                          className={
+                            expanded ? "border-b border-line/70" : undefined
+                          }
+                        >
+                          {count > 0 ? (
+                            <ul className="border-l border-accent/50 pl-3">
+                              {entry.receipts.map((receipt, index) => (
+                                <li key={receipt.href}>
+                                  <Link
+                                    href={receipt.href}
+                                    className={`group/receipt flex min-h-11 items-baseline justify-between gap-3 py-2 text-sm transition-colors hover:text-accent ${FOCUS_RING}`}
+                                  >
+                                    <span className="flex min-w-0 items-baseline gap-2">
+                                      <span className="font-mono text-[11px] tabular-nums text-muted">
+                                        {String(index + 1).padStart(2, "0")}
                                       </span>
-                                      <span className="shrink-0 font-mono text-[11px] text-muted">
-                                        {receipt.kind}
+                                      <span className="leading-snug">
+                                        {receipt.label}
                                       </span>
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <div className="border-l border-line pl-3">
-                                <p className="py-2 text-sm leading-relaxed text-muted">
-                                  No case study or note mentions it yet.
-                                </p>
-                                <Link
-                                  href="/notes"
-                                  className={`group/link inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent ${FOCUS_RING}`}
-                                >
-                                  Read the build log
-                                  <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5" />
-                                </Link>
-                              </div>
-                            )}
-                          </div>
-                        ) : null}
+                                    </span>
+                                    <span className="shrink-0 font-mono text-[11px] text-muted">
+                                      {receipt.kind}
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <div className="border-l border-line pl-3">
+                              <p className="py-2 text-sm leading-relaxed text-muted">
+                                No case study or note mentions it yet.
+                              </p>
+                              <Link
+                                href="/notes"
+                                className={`group/link inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent ${FOCUS_RING}`}
+                              >
+                                Read the build log
+                                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5" />
+                              </Link>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </li>
                   );
