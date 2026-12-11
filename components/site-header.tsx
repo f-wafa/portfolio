@@ -1,0 +1,185 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { site } from "@/data/site";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [active, setActive] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isHome) return;
+
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) setActive(visible.target.id);
+      },
+      { rootMargin: "-40% 0px -52% 0px", threshold: [0, 0.1, 0.25, 0.5] },
+    );
+
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
+  }, [isHome, pathname]);
+
+  useEffect(() => {
+    let frame = 0;
+
+    function update() {
+      const bar = progressRef.current;
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+    }
+
+    function onScroll() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const firstLink = menuPanelRef.current?.querySelector<HTMLAnchorElement>("a");
+    firstLink?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const homeHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-paper">
+      <div className="shell flex h-16 items-center justify-between gap-4">
+        <Link
+          href="/#top"
+          className="-mx-2 inline-flex min-h-11 items-center px-2 text-xl font-semibold tracking-[-0.04em]"
+        >
+          {site.wordmark}
+          <span className="text-accent">.</span>
+          <span className="sr-only">, {site.name}, back to top</span>
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {site.nav.map((item) => {
+              const isActive = isHome && active === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={homeHref(item.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`group relative inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    isActive ? "text-ink" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[10px] tabular-nums transition-colors ${
+                      isActive ? "text-accent" : "text-muted"
+                    }`}
+                  >
+                    {item.index}
+                  </span>
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-2.5 bottom-1 h-px origin-left bg-accent transition-transform duration-300 ${
+                      isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </nav>
+
+          <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-line md:block" />
+          <ThemeToggle />
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+          >
+            <span aria-hidden="true" className="grid w-5 gap-1.5">
+              <span
+                className={`h-px w-full bg-current transition-transform duration-300 ${
+                  menuOpen ? "translate-y-[3.5px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`h-px w-full bg-current transition-transform duration-300 ${
+                  menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        ref={menuPanelRef}
+        hidden={!menuOpen}
+        className="border-b border-line bg-paper md:hidden"
+      >
+        <nav aria-label="Sections" className="shell flex flex-col pb-3">
+          {site.nav.map((item) => (
+            <a
+              key={item.id}
+              href={homeHref(item.id)}
+              onClick={closeMenu}
+              className="flex min-h-12 items-center justify-between border-t border-line text-base transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true" className="font-mono text-[11px] text-muted">
+                {item.index}
+              </span>
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <span
+        ref={progressRef}
+        aria-hidden="true"
+        className="progress-bar absolute inset-x-0 bottom-0 h-[2px] scale-x-0"
+      />
+    </header>
+  );
+}

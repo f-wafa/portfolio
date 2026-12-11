@@ -1,0 +1,180 @@
+export type CaseBlock =
+  | { type: "p" | "h2"; text: string }
+  | { type: "quote"; text: string }
+  | { type: "list"; items: string[] }
+  | { type: "table"; head: string[]; rows: string[][] };
+
+export type CaseStudy = {
+  slug: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  quote: string;
+  role: string;
+  year: string;
+  stack: string[];
+  links: { label: string; href: string; external: boolean }[];
+  blocks: CaseBlock[];
+};
+
+export const caseStudies: CaseStudy[] = [
+  {
+    slug: "portfolio",
+    kicker: "Case study, personal site",
+    title: "This portfolio",
+    summary:
+      "One page, a CV, and a public trail. The design is editorial, but the engineering rule is simpler: the page should still work when GitHub, WebGL, or JavaScript does not.",
+    quote:
+      "The hero is decoration. It loads after the text and leaves when the browser cannot carry it.",
+    role: "Design, front end, content",
+    year: "2026",
+    stack: ["Next.js", "TypeScript", "React Three Fiber", "Tailwind CSS", "GitHub API"],
+    links: [
+      { label: "Source", href: "https://github.com/f-wafa/portfolio", external: true },
+      { label: "Live", href: "/", external: false },
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "The site had to do three things: show the work, make the CV easy to download, and keep the learning trail public. It also had to stay fast on a school laptop and readable on a phone.",
+      },
+      { type: "h2", text: "The hero is allowed to leave" },
+      {
+        type: "p",
+        text: "The hero is a low-poly lattice built with React Three Fiber. It loads after the text, runs only while it is on screen, and stops when the tab is hidden. The scene is decoration, so it is the first thing allowed to disappear.",
+      },
+      {
+        type: "list",
+        items: [
+          "No WebGL, or reduced motion: the SVG lattice takes over.",
+          "No JavaScript: the SVG is still in the HTML.",
+          "Slow frame: the scene lowers its resolution instead of holding the page hostage.",
+          "Off-screen or hidden tab: the render loop stops.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The trade-off is real. three.js is the largest dependency on the site, and it draws a shape. The SVG fallback is not a degraded version of the page. It is the same composition without the animation. If the cost ever shows up in the numbers, the scene can go and the page still stands.",
+      },
+      { type: "h2", text: "GitHub data with an honest failure" },
+      {
+        type: "p",
+        text: "The project list and the numbers come from the GitHub API. The contribution graph comes from the public profile page, which is HTML, not an API. Both requests are cached for an hour, so a visit does not wait on GitHub.",
+      },
+      {
+        type: "p",
+        text: "When GitHub does not answer, the page uses a dated snapshot and says so. When the contribution markup changes, the parser returns null and the streak numbers are left out. No estimate, no invented number.",
+      },
+      {
+        type: "p",
+        text: "Commit messages that are only a version number are filtered out, and merge commits are skipped. The feed is supposed to show changes a visitor can understand, not the mechanics of publishing.",
+      },
+      { type: "h2", text: "The interface" },
+      {
+        type: "p",
+        text: "The palette is paper and ink with one rust accent. The headings use a serif italic for the word that carries the sentence. Labels are small and monospaced. A grain layer sits over the whole page so the paper does not read as a flat fill. The project thumbnails are printed as a halftone until the pointer reaches them.",
+      },
+      {
+        type: "p",
+        text: "The theme switch grows the new palette from the button as a circle. Under reduced motion it changes immediately. Print styles drop the header, the footer, the grain, and the animation, so the CV page prints as a document.",
+      },
+      { type: "h2", text: "What I would change" },
+      {
+        type: "list",
+        items: [
+          "Add a case study for each project, starting with the escaping work in Code to Snippet.",
+          "Keep a dated build log, so the trail is not only a commit feed.",
+          "Move the contribution numbers to GraphQL and stop parsing HTML.",
+          "Show outcomes before counts.",
+        ],
+      },
+      {
+        type: "quote",
+        text: "A portfolio should be honest about what it does not know.",
+      },
+    ],
+  },
+  {
+    slug: "code-to-snippet",
+    kicker: "Case study, browser tool",
+    title: "Code to Snippet",
+    summary:
+      "A browser tool that turns plain code into a VS Code snippet file. The interesting part is not the interface. It is the round trip: the code has to come out exactly as it went in.",
+    quote: "The whole tool runs in one tab. Pasted code is never sent to a server.",
+    role: "Design and build",
+    year: "2026",
+    stack: ["HTML", "CSS", "JavaScript", "Clipboard API", "File API"],
+    links: [
+      {
+        label: "Live",
+        href: "https://f-wafa.github.io/code-to-snippet",
+        external: true,
+      },
+      { label: "Source", href: "https://github.com/f-wafa/code-to-snippet", external: true },
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "VS Code stores snippets as JSON. The body is a string, and the editor reads that string with its own rules. Paste a function that contains a dollar sign, a backslash, or a tab, and a naive converter can change the code or produce a file the editor refuses to load.",
+      },
+      { type: "h2", text: "The brief" },
+      {
+        type: "p",
+        text: "The tool had to run in one tab, with no build step, no server, and no dependency. Paste code, choose whether placeholders are allowed, see the result, then copy or download the snippet file. The pasted code never leaves the browser.",
+      },
+      { type: "h2", text: "Three characters, three rules" },
+      {
+        type: "table",
+        head: ["Character", "What breaks", "What the tool does"],
+        rows: [
+          [
+            "$",
+            "VS Code reads it as a tab stop, so a jQuery selector or a template literal becomes a placeholder.",
+            "Escape literal dollars, but keep the placeholders the user typed.",
+          ],
+          [
+            "\\",
+            "JSON starts an escape, so a regex or a path can lose a backslash or break the string.",
+            "Encode it so one backslash survives the round trip.",
+          ],
+          [
+            "Tab",
+            "A raw tab is a control character in JSON.",
+            "Write it as an escaped tab so the file stays valid.",
+          ],
+        ],
+      },
+      { type: "h2", text: "Placeholders are a mode, not a default" },
+      {
+        type: "p",
+        text: "A snippet can contain tab stops: $1, ${1:name}, and ${1|a,b|}. They are useful when the code is a template. They are wrong when the code is a finished function. The tool therefore treats placeholders as an option. With the option off, every dollar is literal. With it on, the syntax the user typed is preserved.",
+      },
+      {
+        type: "p",
+        text: "The same logic applies to indentation. A tab that the user typed as indentation should stay a tab. A tab that is part of the snippet body has to be encoded, or the JSON is invalid. The converter has to know the difference, which is why a single global replace is not enough.",
+      },
+      { type: "h2", text: "What I would test next" },
+      {
+        type: "list",
+        items: [
+          "A jQuery block with dollars in selectors and in strings.",
+          "A PHP file with variables and backslashes in namespaces.",
+          "A JavaScript template literal with ${} and a regex with \\d.",
+          "A file indented with tabs, pasted into a snippet that must keep the same indentation.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The interface is small on purpose: one input, one output, one switch, and two actions. The escaping layer is where the work is, and it is the part that decides whether the tool is useful or just a formatter with a download button.",
+      },
+      {
+        type: "quote",
+        text: "A converter is only correct if the code that comes out is the code that went in.",
+      },
+    ],
+  },
+];
+
+export function getCaseStudy(slug: string) {
+  return caseStudies.find((study) => study.slug === slug);
+}

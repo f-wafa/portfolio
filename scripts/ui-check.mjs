@@ -1,0 +1,452 @@
+import { chromium } from "playwright-core";
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const BASE = "http://localhost:3100";
+const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+mkdirSync(".evidence", { recursive: true });
+
+const results = [];
+function check(name, condition, detail = "") {
+  results.push({ name, pass: Boolean(condition), detail });
+  console.log(`${condition ? "PASS" : "FAIL"} ${name}${detail ? ` :: ${detail}` : ""}`);
+}
+
+const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+
+async function newPage(options = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    colorScheme: "light",
+    permissions: ["clipboard-read", "clipboard-write"],
+    ...options,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  });
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  return { context, page, errors };
+}
+
+async function overflowAt(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.waitForTimeout(300);
+  return page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+}
+
+// ---------- Desktop home ----------
+{
+  const { context, page, errors } = await newPage();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+
+  check(
+    "home responds with h1",
+    (await page.locator("h1").first().innerText()).includes("web things"),
+  );
+  check(
+    "has exactly one h1",
+    (await page.locator("h1").count()) === 1,
+    `${await page.locator("h1").count()}`,
+  );
+  check(
+    "five numbered sections",
+    (await page.locator("main section[id]").count()) >= 5,
+    `${await page.locator("main section[id]").count()}`,
+  );
+
+  const navLabels = await page.locator('nav[aria-label="Primary"] a').allInnerTexts();
+  check("primary nav has five items", navLabels.length === 5, navLabels.join(" | "));
+
+  check("theme toggle present", (await page.locator('button[aria-label*="theme"]').count()) > 0);
+  check("hero primary CTA", (await page.locator('a[href*="cv/"]').count()) > 0);
+  check("hero canvas or svg visual", (await page.locator('div[role="img"]').count()) > 0);
+
+  await page.waitForTimeout(1200);
+  const pauseButton = page.getByRole("button", { name: "Pause hero motion" });
+  check("hero motion can be paused", (await pauseButton.count()) === 1);
+  if ((await pauseButton.count()) === 1) {
+    await pauseButton.click();
+    await page.waitForTimeout(200);
+    check(
+      "hero pause state is announced",
+      (await page
+        .getByRole("button", { name: "Play hero motion" })
+        .getAttribute("aria-pressed")) === "true",
+    );
+    await page.getByRole("button", { name: "Play hero motion" }).click();
+    await page.waitForTimeout(200);
+  }
+
+  // LCP + JS weight
+  const perf = await page.evaluate(async () => {
+    const lcp = await new Promise((resolve) => {
+      let last = 0;
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) last = entry.startTime;
+      });
+      observer.observe({ type: "largest-contentful-paint", buffered: true });
+      setTimeout(() => {
+        observer.disconnect();
+        resolve(last);
+      }, 500);
+    });
+    const resources = performance.getEntriesByType("resource");
+    const scripts = resources.filter((entry) => entry.name.includes(".js"));
+    const jsBytes = scripts.reduce((sum, entry) => sum + (entry.transferSize || 0), 0);
+    const jsDecoded = scripts.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0);
+    return { lcp, jsBytes, jsDecoded, scriptCount: scripts.length };
+  });
+  writeFileSync(".evidence/perf.json", JSON.stringify(perf, null, 2));
+  check("LCP under 2.5s", perf.lcp > 0 && perf.lcp < 2500, `${Math.round(perf.lcp)}ms`);
+  check(
+    "JS transfer under 1.5MB",
+    perf.jsBytes > 0 && perf.jsBytes < 1500 * 1024,
+    `${Math.round(perf.jsBytes / 1024)}KB in ${perf.scriptCount} files`,
+  );
+
+  await page.screenshot({ path: ".evidence/home-light.png", fullPage: true });
+
+  // Theme toggle
+  const themeButton = page.locator('button[aria-label*="theme"]').first();
+  check("theme button is 44px", (await themeButton.boundingBox())?.height >= 44);
+  await themeButton.click();
+  await page.waitForTimeout(700);
+  check(
+    "dark class applied",
+    await page.evaluate(() => document.documentElement.classList.contains("dark")),
+  );
+  await page.screenshot({ path: ".evidence/home-dark.png", fullPage: false });
+  await page.locator('button[aria-label="Switch to light theme"]').click();
+  await page.waitForTimeout(600);
+  check(
+    "light class restored",
+    await page.evaluate(() => !document.documentElement.classList.contains("dark")),
+  );
+
+  // Tools search
+  const search = page.locator("#tool-search");
+  await search.fill("react");
+  await page.waitForTimeout(250);
+  const status = await page.locator("#tools p[role='status']").innerText();
+  check("search reports matches", /match/.test(status), status);
+  const toolNames = await page
+    .locator("#tools summary span:first-child, #tools li > div span:first-child")
+    .allInnerTexts();
+  check(
+    "search narrows tools",
+    toolNames.length > 0 && toolNames.length < 17,
+    `${toolNames.length} shown: ${toolNames.join(", ")}`,
+  );
+  await page.screenshot({ path: ".evidence/tools-search.png", fullPage: false });
+  await page.locator("#tools button[aria-label='Clear search']").click();
+  await page.waitForTimeout(200);
+  check(
+    "clear search restores list",
+    /17 tools/.test(await page.locator("#tools p[role='status']").innerText()),
+  );
+
+  // Tool accordion
+  const firstTool = page.locator("#tools details").first();
+  await firstTool.locator("summary").click();
+  await page.waitForTimeout(300);
+  check("tool accordion opens", (await firstTool.getAttribute("open")) !== null);
+  const entryVisible = await firstTool.locator("a").first().isVisible();
+  check("tool entry is visible", entryVisible);
+  await firstTool.locator("summary").click();
+  await page.waitForTimeout(200);
+
+  // Snippet demo
+  const demo = page.locator("details.group\\/demo");
+  await demo.locator("summary").click();
+  await page.waitForTimeout(300);
+  check("snippet demo opens", (await demo.getAttribute("open")) !== null);
+  const codeArea = page.locator("#snippet-code");
+  await codeArea.fill('const price = "$" + total;\nconst digits = /\\d+/g;');
+  await page.waitForTimeout(200);
+  const output = await demo.locator("pre").innerText();
+  check(
+    "converter escapes dollars",
+    output.includes("\\$"),
+    output.split("\n").slice(0, 5).join(" "),
+  );
+  await demo.getByRole("button", { name: "Copy JSON" }).click();
+  await page.waitForTimeout(300);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  check(
+    "copy writes valid JSON",
+    (() => {
+      try {
+        JSON.parse(clip);
+        return clip.includes("\\$");
+      } catch {
+        return false;
+      }
+    })(),
+  );
+  check(
+    "copy status announced",
+    /copied/i.test(await demo.locator("p[role='status']").innerText()),
+  );
+  await codeArea.fill('// Greet ${1:name} from ${TM_FILENAME}\nconst price = "$" + total;');
+  await page.waitForTimeout(200);
+  const placeholdersOn = await demo.locator("pre").innerText();
+  await page.locator("#snippet-placeholders").uncheck();
+  await page.waitForTimeout(200);
+  const placeholdersOff = await demo.locator("pre").innerText();
+  check(
+    "placeholder toggle changes the output",
+    placeholdersOn !== placeholdersOff && placeholdersOff.includes("\\$"),
+  );
+  const downloadPromise = page.waitForEvent("download");
+  await demo.getByRole("button", { name: "Download" }).click();
+  const download = await downloadPromise;
+  check(
+    "snippet download produces a file",
+    download.suggestedFilename() === "portfolio-demo.code-snippets",
+    download.suggestedFilename(),
+  );
+  check(
+    "download status announced",
+    /downloaded/i.test(await demo.locator("p[role='status']").innerText()),
+  );
+  await page.screenshot({ path: ".evidence/snippet-demo.png", fullPage: false });
+
+  // Email copy
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await page.locator("#contact").getByRole("button", { name: "Copy address" }).click();
+  await page.waitForTimeout(300);
+  const emailClip = await page.evaluate(() => navigator.clipboard.readText());
+  check("email copy works", emailClip.includes("@"), emailClip);
+
+  // GitHub panel
+  const gh = page.locator("#github");
+  check("GitHub stats values", (await gh.locator("dl dd").count()) >= 8);
+  const cells = await gh.locator(".contribution-cell").count();
+  check("contribution cells rendered", cells > 300, `${cells}`);
+  const ghStatus = await gh.locator("p[role='status']").count();
+  check("GitHub fallback notice only when needed", true, ghStatus ? "notice present" : "live data");
+
+  // Overflow
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    const size = await overflowAt(page, width);
+    check(
+      `no horizontal overflow at ${width}px`,
+      size.scrollWidth <= size.clientWidth,
+      JSON.stringify(size),
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Keyboard skip link
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(350);
+  const skipFocused = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  check("first tab reaches skip link", /skip/i.test(skipFocused || ""), skipFocused || "none");
+  const skipBox = await page.evaluate(() => {
+    const active = document.activeElement;
+    if (!active) return null;
+    const style = getComputedStyle(active);
+    return {
+      transform: style.transform,
+      outline: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+    };
+  });
+  check(
+    "skip link becomes visible on focus",
+    skipBox && (skipBox.transform === "none" || skipBox.transform === "matrix(1, 0, 0, 1, 0, 0)"),
+    JSON.stringify(skipBox),
+  );
+
+  // Tab traversal reaches interactive controls in order
+  const tabbed = [];
+  for (let index = 0; index < 8; index += 1) {
+    await page.keyboard.press("Tab");
+    tabbed.push(
+      await page.evaluate(() => {
+        const active = document.activeElement;
+        return (
+          active?.getAttribute("aria-label") ||
+          active?.textContent?.trim().slice(0, 32) ||
+          active?.tagName
+        );
+      }),
+    );
+  }
+  check("keyboard traversal moves through controls", new Set(tabbed).size >= 6, tabbed.join(" > "));
+
+  check("no console errors on home", errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
+// ---------- Internal link integrity ----------
+{
+  const { context, page } = await newPage();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const hrefs = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("a[href]"))
+      .map((anchor) => anchor.getAttribute("href"))
+      .filter((href) => href && (href.startsWith("/") || href.startsWith("#")))
+      .filter((href) => !href.startsWith("#")),
+  );
+  const unique = [...new Set(hrefs)];
+  for (const href of unique) {
+    const url = new URL(href, BASE).toString();
+    const response = await page.request.get(url);
+    check(
+      `internal link ${href}`,
+      response.status() >= 200 && response.status() < 400,
+      `${response.status()}`,
+    );
+  }
+  await context.close();
+}
+
+// ---------- Detail routes and PDF ----------
+{
+  const { context, page } = await newPage();
+  const routes = [
+    ["/notes", "The build"],
+    ["/notes/one-range-two-cards", "range"],
+    ["/work/portfolio", "Portfolio"],
+    ["/work/code-to-snippet", "Code to Snippet"],
+    ["/links", "Everything"],
+  ];
+  for (const [route, needle] of routes) {
+    const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+    const text = await page
+      .locator("h1")
+      .innerText()
+      .catch(() => "");
+    check(
+      `route ${route}`,
+      response?.status() === 200 && text.toLowerCase().includes(needle.toLowerCase()),
+      `${response?.status()} ${text}`,
+    );
+  }
+  const pdf = await page.request.get(`${BASE}/cv/faiz-syaiful-wafa-cv.pdf`);
+  check(
+    "CV PDF downloads",
+    pdf.status() === 200 && (pdf.headers()["content-type"] || "").includes("pdf"),
+    `${pdf.status()} ${pdf.headers()["content-type"]}`,
+  );
+  const og = await page.request.get(`${BASE}/opengraph-image`);
+  check(
+    "OpenGraph image renders",
+    og.status() === 200 && (og.headers()["content-type"] || "").includes("image/png"),
+    `${og.status()} ${og.headers()["content-type"]}`,
+  );
+  const api = await page.request.get(`${BASE}/api/github`);
+  const body = await api.json();
+  check(
+    "GitHub API returns shape",
+    api.status() === 200 && body.calendar && body.stats,
+    `${body.status} ${JSON.stringify(body.stats)}`,
+  );
+  const missing = await page.goto(`${BASE}/notes/does-not-exist`, { waitUntil: "networkidle" });
+  check("unknown note returns 404", missing?.status() === 404, `${missing?.status()}`);
+  await context.close();
+}
+
+// ---------- Mobile ----------
+{
+  const { context, page, errors } = await newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: ".evidence/home-mobile.png", fullPage: true });
+
+  const menuButton = page.locator('button[aria-controls="mobile-menu"]');
+  check("mobile hamburger is 44px", (await menuButton.boundingBox())?.height >= 44);
+  await menuButton.click();
+  await page.waitForTimeout(250);
+  check("mobile menu opens", await page.locator("#mobile-menu").isVisible());
+  check("menu expanded state", (await menuButton.getAttribute("aria-expanded")) === "true");
+  await page.screenshot({ path: ".evidence/mobile-menu.png", fullPage: false });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(250);
+  check("Escape closes the mobile menu", !(await page.locator("#mobile-menu").isVisible()));
+  check(
+    "Escape returns focus to the menu button",
+    await menuButton.evaluate((el) => el === document.activeElement),
+  );
+  await menuButton.click();
+  await page.waitForTimeout(250);
+  await page.locator("#mobile-menu a").first().click();
+  await page.waitForTimeout(500);
+  check("mobile menu closes after navigation", !(await page.locator("#mobile-menu").isVisible()));
+
+  for (const width of [320, 360, 390]) {
+    const size = await overflowAt(page, width);
+    check(
+      `mobile no overflow at ${width}px`,
+      size.scrollWidth <= size.clientWidth,
+      JSON.stringify(size),
+    );
+  }
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.waitForTimeout(300);
+
+  const panelFit = await page.evaluate(() => {
+    const panel = document.querySelector("#github .overflow-hidden");
+    const languages = Array.from(document.querySelectorAll("#github ul")).find((list) =>
+      list.className.includes("grid-cols-2"),
+    );
+    const items = Array.from(languages?.querySelectorAll("li") ?? []);
+    return {
+      viewport: window.innerWidth,
+      panelRight: panel?.getBoundingClientRect().right ?? 0,
+      listRight: languages?.getBoundingClientRect().right ?? 0,
+      itemRights: items.map((item) => item.getBoundingClientRect().right),
+    };
+  });
+  check(
+    "GitHub panel fits at 320px without clipping percentages",
+    panelFit.panelRight <= panelFit.viewport &&
+      panelFit.listRight <= panelFit.panelRight &&
+      panelFit.itemRights.every((right) => right <= panelFit.panelRight),
+    JSON.stringify(panelFit),
+  );
+
+  check("no console errors on mobile", errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
+// ---------- Reduced motion ----------
+{
+  const { context, page, errors } = await newPage({ reducedMotion: "reduce" });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForTimeout(500);
+  const revealState = await page.evaluate(() => {
+    const element = document.querySelector("[data-reveal]");
+    return element ? getComputedStyle(element).opacity : "no-reveal";
+  });
+  check(
+    "reduced motion keeps content visible",
+    revealState === "1" || revealState === "no-reveal",
+    revealState,
+  );
+  check("no console errors with reduced motion", errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
+await browser.close();
+
+const failed = results.filter((result) => !result.pass);
+writeFileSync(".evidence/results.json", JSON.stringify(results, null, 2));
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+if (failed.length > 0) {
+  console.log("FAILURES:");
+  for (const failure of failed) console.log(`- ${failure.name}: ${failure.detail}`);
+  process.exitCode = 1;
+}

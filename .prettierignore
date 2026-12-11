@@ -2,5 +2,8 @@ node_modules
 .next
 out
 .source
+.evidence
+.opencode
 public
 package-lock.json
+prd.md
