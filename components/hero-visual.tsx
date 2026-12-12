@@ -83,64 +83,69 @@ export function HeroVisual() {
   return (
     <div
       ref={container}
-      className="relative mx-auto aspect-square w-full max-w-[280px] sm:max-w-[390px] lg:max-w-[540px]"
+      className="relative mx-auto w-full max-w-[280px] sm:max-w-[390px] lg:max-w-[540px]"
     >
-      <div
-        role="img"
-        aria-label="A low-poly wireframe lattice with a single orbit ring, drawn in the browser."
-        className="absolute inset-0"
-      >
-        <LatticeSvg className="absolute inset-0 h-full w-full" />
+      <div className="relative aspect-square">
         <div
-          aria-hidden="true"
-          className={`absolute inset-0 transition-opacity duration-700 ${
-            enabled ? "opacity-100" : "opacity-0"
-          }`}
+          role="img"
+          aria-label="A low-poly wireframe lattice with a single orbit ring, drawn in the browser."
+          className="absolute inset-0"
         >
-          {enabled ? (
-            <SceneErrorBoundary>
-              <HeroScene active={active && !paused} ink={colors.ink} accent={colors.accent} />
-            </SceneErrorBoundary>
-          ) : null}
+          <LatticeSvg className="absolute inset-0 h-full w-full" />
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 transition-opacity duration-700 ${
+              enabled ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {enabled ? (
+              <SceneErrorBoundary>
+                <HeroScene active={active && !paused} ink={colors.ink} accent={colors.accent} />
+              </SceneErrorBoundary>
+            ) : null}
+          </div>
         </div>
       </div>
 
       {enabled ? (
-        <button
-          type="button"
-          onClick={() => setPaused((value) => !value)}
-          aria-label={paused ? "Play hero motion" : "Pause hero motion"}
-          aria-pressed={paused}
-          className="absolute bottom-1 right-1 z-10 inline-flex h-11 w-11 items-center justify-center rounded-sm border border-line bg-paper text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {paused ? (
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="h-4 w-4"
-            >
-              <path d="m6 4 6 4-6 4Z" />
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="h-4 w-4"
-            >
-              <path d="M6 4v8M10 4v8" />
-            </svg>
-          )}
-        </button>
+        <div className="mt-1 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setPaused((value) => !value)}
+            aria-label={paused ? "Play hero motion" : "Pause hero motion"}
+            aria-pressed={paused}
+            className="press inline-flex min-h-11 items-center gap-2 rounded-sm px-2.5 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {paused ? (
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+              >
+                <path d="m6 4 6 4-6 4Z" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+              >
+                <path d="M6 4v8M10 4v8" />
+              </svg>
+            )}
+            <span aria-hidden="true">{paused ? "Play motion" : "Pause motion"}</span>
+          </button>
+        </div>
       ) : null}
     </div>
   );

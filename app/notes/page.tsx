@@ -11,6 +11,13 @@ export const metadata: Metadata = {
     title: "Notes | Faiz Syaiful Wafa",
     description: "Short build notes from the work: what I tried, what broke, and what I kept.",
     url: "/notes",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Faiz Syaiful Wafa notes" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Notes | Faiz Syaiful Wafa",
+    description: "Short build notes from the work: what I tried, what broke, and what I kept.",
+    images: ["/og.png"],
   },
 };
 
@@ -46,7 +53,10 @@ export default function NotesPage() {
               </span>
               <span className="sm:col-span-7">
                 <span className="flex items-baseline gap-3">
-                  <span className="font-serif text-lg italic leading-none text-line">
+                  <span
+                    aria-hidden="true"
+                    className="font-serif text-lg italic leading-none text-line"
+                  >
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="text-lg font-medium leading-snug tracking-[-0.02em]">

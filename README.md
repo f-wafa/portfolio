@@ -39,17 +39,18 @@ node scripts/capture.mjs
 
 ## Routes
 
-| Route                                             | Purpose                                         |
-| ------------------------------------------------- | ----------------------------------------------- |
-| `/`                                               | The five numbered sections                      |
-| `/work/portfolio`                                 | Case study for this site                        |
-| `/work/code-to-snippet`                           | Case study for the snippet converter            |
-| `/notes`                                          | The build log index                             |
-| `/notes/[slug]`                                   | Five real build notes, statically generated     |
-| `/links`                                          | Every public link in one place                  |
-| `/api/github`                                     | Cached GitHub data used by the panel and client |
-| `/cv/faiz-syaiful-wafa-cv.pdf`                    | The owner's real CV                             |
-| `/sitemap.xml`, `/robots.txt`, `/opengraph-image` | Metadata assets                                 |
+| Route                                    | Purpose                                         |
+| ---------------------------------------- | ----------------------------------------------- |
+| `/`                                      | The five numbered sections                      |
+| `/work/portfolio`                        | Case study for this site                        |
+| `/work/code-to-snippet`                  | Case study for the snippet converter            |
+| `/notes`                                 | The build log index                             |
+| `/notes/[slug]`                          | Five real build notes, statically generated     |
+| `/links`                                 | Link-in-bio page for a profile bio              |
+| `/api/github`                            | Cached GitHub data used by the panel and client |
+| `/cv/faiz-syaiful-wafa-cv.pdf`           | The owner's real CV                             |
+| `/sitemap.xml`, `/robots.txt`, `/og.png` | Metadata and social assets                      |
+| `/icon.svg`, `/apple-icon.png`           | Brand icons taken from the owner's repository   |
 
 Unknown note slugs return a real 404 page.
 

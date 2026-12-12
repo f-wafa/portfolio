@@ -183,7 +183,7 @@ export const personJsonLd = {
   jobTitle: site.role,
   email: `mailto:${site.email}`,
   url: site.url,
-  image: `${site.url}/opengraph-image`,
+  image: `${site.url}/og.png`,
   sameAs: contactLinks
     .filter((link) => link.external && link.href.startsWith("https://"))
     .map((link) => link.href),

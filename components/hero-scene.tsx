@@ -118,7 +118,7 @@ function Lattice({ ink, accent }: { ink: string; accent: string }) {
 export default function HeroScene({ active, ink, accent }: HeroSceneProps) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 6.2], fov: 42 }}
+      camera={{ position: [0, 0, 7.8], fov: 42 }}
       dpr={[1, 1.6]}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}

@@ -27,6 +27,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: note.summary,
       url: `/notes/${note.slug}`,
       publishedTime: note.date,
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: note.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: note.title,
+      description: note.summary,
+      images: ["/og.png"],
     },
   };
 }

@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     description: site.description,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og.png",
         width: 1200,
         height: 630,
         alt: "Faiz Syaiful Wafa, fullstack developer in training. I build web things by feel.",
@@ -67,10 +67,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: ["/opengraph-image"],
+    images: ["/og.png"],
   },
   alternates: { canonical: "/" },
-  icons: { icon: "/icon.svg" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

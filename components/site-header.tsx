@@ -16,23 +16,53 @@ export function SiteHeader() {
   const menuPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isHome) return;
+    if (!isHome) {
+      return;
+    }
 
     const sections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
     if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      { rootMargin: "-40% 0px -52% 0px", threshold: [0, 0.1, 0.25, 0.5] },
-    );
+    let frame = 0;
 
-    for (const section of sections) observer.observe(section);
-    return () => observer.disconnect();
+    function update() {
+      const header = document.querySelector("header")?.getBoundingClientRect().height ?? 65;
+      const probe = header + 24;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const atBottom = max - window.scrollY < 2;
+      let current: string | null = null;
+
+      if (atBottom) {
+        current = sections[sections.length - 1]?.id ?? null;
+      } else {
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top > probe) break;
+          current = section.id;
+        }
+      }
+
+      setActive((value) => (value === current ? value : current));
+    }
+
+    function onScroll() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", onScroll);
+    const resize = new ResizeObserver(onScroll);
+    resize.observe(document.body);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onScroll);
+      resize.disconnect();
+    };
   }, [isHome, pathname]);
 
   useEffect(() => {

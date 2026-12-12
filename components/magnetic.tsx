@@ -28,7 +28,7 @@ export function Magnetic({ children, className = "", strength = 0.16, max = 7 }:
       const y = Math.max(-max, Math.min(max, dy * strength));
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        element!.style.transform = `translate(${x}px, ${y}px)`;
+        element!.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       });
     }
 

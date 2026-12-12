@@ -70,6 +70,16 @@ async function overflowAt(page, width) {
   const pauseButton = page.getByRole("button", { name: "Pause hero motion" });
   check("hero motion can be paused", (await pauseButton.count()) === 1);
   if ((await pauseButton.count()) === 1) {
+    const pauseOutside = await page.evaluate(() => {
+      const artwork = document.querySelector(
+        'section[aria-labelledby="hero-title"] div[role="img"]',
+      );
+      const control = document.querySelector('button[aria-label="Pause hero motion"]');
+      if (!artwork || !control) return false;
+      return control.getBoundingClientRect().top >= artwork.getBoundingClientRect().bottom - 1;
+    });
+    check("hero pause control sits outside the artwork", pauseOutside);
+
     await pauseButton.click();
     await page.waitForTimeout(200);
     check(
@@ -81,6 +91,50 @@ async function overflowAt(page, width) {
     await page.getByRole("button", { name: "Play hero motion" }).click();
     await page.waitForTimeout(200);
   }
+
+  const grain = await page.evaluate(() => {
+    const before = getComputedStyle(document.body, "::before");
+    const cta = document.querySelector('section[aria-labelledby="hero-title"] a[href="#work"]');
+    const box = cta?.getBoundingClientRect();
+    const hit = box
+      ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      : null;
+    return {
+      content: before.content,
+      zIndex: before.zIndex,
+      ctaOnTop: Boolean(cta && hit && (hit === cta || cta.contains(hit))),
+    };
+  });
+  check(
+    "page grain stays behind interactive controls",
+    grain.content !== "none" && Number(grain.zIndex) < 0 && grain.ctaOnTop,
+    JSON.stringify(grain),
+  );
+
+  // Anchor offset and section tracking
+  await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
+  for (const id of ["about", "work", "tools", "github", "contact"]) {
+    await page.locator(`nav[aria-label="Primary"] a[href="#${id}"]`).first().click();
+    await page.waitForTimeout(250);
+    const anchor = await page.evaluate((sectionId) => {
+      const section = document.getElementById(sectionId);
+      const header = document.querySelector("header");
+      const current = document.querySelector('nav[aria-label="Primary"] a[aria-current]');
+      return {
+        top: section?.getBoundingClientRect().top ?? -1,
+        headerBottom: header?.getBoundingClientRect().bottom ?? -1,
+        current: current?.getAttribute("href") ?? "",
+      };
+    }, id);
+    check(
+      `anchor ${id} stops at the header edge`,
+      Math.abs(anchor.top - anchor.headerBottom) <= 1.5,
+      JSON.stringify(anchor),
+    );
+    check(`nav marks ${id} as current`, anchor.current === `#${id}`, anchor.current);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
 
   // LCP + JS weight
   const perf = await page.evaluate(async () => {
@@ -316,7 +370,7 @@ async function overflowAt(page, width) {
     ["/notes/one-range-two-cards", "range"],
     ["/work/portfolio", "Portfolio"],
     ["/work/code-to-snippet", "Code to Snippet"],
-    ["/links", "Everything"],
+    ["/links", "Faiz Syaiful Wafa"],
   ];
   for (const [route, needle] of routes) {
     const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
@@ -336,11 +390,26 @@ async function overflowAt(page, width) {
     pdf.status() === 200 && (pdf.headers()["content-type"] || "").includes("pdf"),
     `${pdf.status()} ${pdf.headers()["content-type"]}`,
   );
-  const og = await page.request.get(`${BASE}/opengraph-image`);
+  const og = await page.request.get(`${BASE}/og.png`);
   check(
     "OpenGraph image renders",
     og.status() === 200 && (og.headers()["content-type"] || "").includes("image/png"),
     `${og.status()} ${og.headers()["content-type"]}`,
+  );
+  for (const asset of ["/icon.svg", "/apple-icon.png"]) {
+    const response = await page.request.get(`${BASE}${asset}`);
+    check(
+      `brand asset ${asset} renders`,
+      response.status() === 200,
+      `${response.status()} ${response.headers()["content-type"]}`,
+    );
+  }
+  await page.goto(`${BASE}/links`, { waitUntil: "networkidle" });
+  const linkCard = await page.locator("main section > div.mx-auto").first().boundingBox();
+  check(
+    "links page is a narrow single column",
+    Boolean(linkCard && linkCard.width <= 600),
+    `${Math.round(linkCard?.width ?? 0)}px`,
   );
   const api = await page.request.get(`${BASE}/api/github`);
   const body = await api.json();
@@ -397,6 +466,29 @@ async function overflowAt(page, width) {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.waitForTimeout(300);
 
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
+  await menuButton.click();
+  await page.waitForTimeout(200);
+  await page.locator('#mobile-menu a[href="#github"]').click();
+  await page.waitForTimeout(400);
+  const mobileGithub = await page.evaluate(() => {
+    const section = document.getElementById("github");
+    const header = document.querySelector("header");
+    const current = document.querySelector('nav[aria-label="Primary"] a[aria-current]');
+    return {
+      top: section?.getBoundingClientRect().top ?? -1,
+      headerBottom: header?.getBoundingClientRect().bottom ?? -1,
+      current: current?.getAttribute("href") ?? "",
+    };
+  });
+  check(
+    "mobile menu reaches GitHub at the header edge",
+    Math.abs(mobileGithub.top - mobileGithub.headerBottom) <= 1.5 &&
+      mobileGithub.current === "#github",
+    JSON.stringify(mobileGithub),
+  );
+
   const panelFit = await page.evaluate(() => {
     const panel = document.querySelector("#github .overflow-hidden");
     const languages = Array.from(document.querySelectorAll("#github ul")).find((list) =>
@@ -417,6 +509,16 @@ async function overflowAt(page, width) {
       panelFit.itemRights.every((right) => right <= panelFit.panelRight),
     JSON.stringify(panelFit),
   );
+
+  await page.goto(`${BASE}/links`, { waitUntil: "networkidle" });
+  for (const width of [320, 360, 390]) {
+    const size = await overflowAt(page, width);
+    check(
+      `links page no overflow at ${width}px`,
+      size.scrollWidth <= size.clientWidth,
+      JSON.stringify(size),
+    );
+  }
 
   check("no console errors on mobile", errors.length === 0, errors.join(" | "));
   await context.close();

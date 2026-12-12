@@ -26,6 +26,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${study.title} case study`,
       description: study.summary,
       url: `/work/${study.slug}`,
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: `${study.title} case study` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${study.title} case study`,
+      description: study.summary,
+      images: ["/og.png"],
     },
   };
 }
