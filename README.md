@@ -48,6 +48,9 @@ node scripts/capture.mjs
 | `/notes/[slug]`                          | Five real build notes, statically generated     |
 | `/links`                                 | Minimal link-in-bio page for a profile bio      |
 | `/api/github`                            | Cached GitHub data used by the panel and client |
+| `/readme/stats.svg`                      | GitHub stats card for the profile README        |
+| `/readme/languages.svg`                  | Language mix card for the profile README        |
+| `/readme/streak.svg`                     | Contribution streak card for the profile README |
 | `/cv/faiz-syaiful-wafa-cv.pdf`           | The owner's real CV                             |
 | `/sitemap.xml`, `/robots.txt`, `/og.png` | Metadata and a current-hero social preview      |
 | `/icon.svg`, `/apple-icon.png`           | Brand icons taken from the owner's repository   |
@@ -80,6 +83,15 @@ only retries automatically when the server rendered the snapshot.
 
 To exercise the fallback locally, start a dev server with `GITHUB_OFFLINE=1`. The server returns the
 dated snapshot immediately and the panel shows the notice and the retry action.
+
+### Profile cards
+
+The GitHub profile README embeds three SVG cards from this app: `/readme/stats.svg`,
+`/readme/languages.svg`, and `/readme/streak.svg`. They are rendered on demand from the GitHub REST
+API and the public contribution graph, cached for an hour, and read the `theme` and `motion` query
+parameters. Keep these routes working when the repository is replaced, or the images in the profile
+README will break. The implementation lives in `lib/readme/` and uses the same `GITHUB_TOKEN` as the
+panel.
 
 ## Accessibility and motion
 

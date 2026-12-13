@@ -478,6 +478,17 @@ async function overflowAt(page, width) {
       `${response.status()} ${response.headers()["content-type"]}`,
     );
   }
+  for (const card of ["/readme/stats.svg", "/readme/languages.svg", "/readme/streak.svg"]) {
+    const response = await page.request.get(`${BASE}${card}`);
+    const body = await response.text();
+    check(
+      `profile card ${card} renders`,
+      response.status() === 200 &&
+        (response.headers()["content-type"] || "").includes("image/svg") &&
+        body.startsWith("<svg"),
+      `${response.status()} ${response.headers()["content-type"]} ${body.length}B`,
+    );
+  }
   await page.goto(`${BASE}/links`, { waitUntil: "networkidle" });
   const linkCard = await page.locator("main section > div.mx-auto").first().boundingBox();
   check(
