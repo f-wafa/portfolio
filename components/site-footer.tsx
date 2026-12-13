@@ -34,7 +34,7 @@ export function SiteFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="arrow-shift inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {link.label}
                   <svg
@@ -84,7 +84,7 @@ export function SiteFooter() {
               href="https://github.com/f-wafa/portfolio"
               target="_blank"
               rel="noopener noreferrer"
-              className="arrow-shift inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {site.footer.source}
               <svg

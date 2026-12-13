@@ -298,6 +298,11 @@ body::before {
   transform: translateX(3px);
 }
 
+.arrow-shift-diagonal:hover svg,
+.arrow-shift-diagonal:focus-visible svg {
+  transform: translate(2px, -2px);
+}
+
 .heading-mask {
   display: block;
   overflow: hidden;

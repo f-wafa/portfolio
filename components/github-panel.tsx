@@ -153,7 +153,7 @@ export function GitHubPanel({ initial }: Props) {
             href="https://github.com/f-wafa"
             target="_blank"
             rel="noopener noreferrer"
-            className="arrow-shift inline-flex min-h-11 items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             github.com/f-wafa
             <svg
@@ -382,7 +382,7 @@ export function GitHubPanel({ initial }: Props) {
                       href={commit.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="arrow-shift flex min-h-11 items-start justify-between gap-4 border-b border-line py-3 text-sm transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="arrow-shift arrow-shift-diagonal flex min-h-11 items-start justify-between gap-4 border-b border-line py-3 text-sm transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <span className="min-w-0">
                         <span className="block leading-snug">{commit.message}</span>

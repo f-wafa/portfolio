@@ -175,6 +175,18 @@ async function overflowAt(page, width) {
     /matrix\(1, 0, 0, 1, [23](\.\d+)?, 0\)/.test(arrowShift),
     arrowShift,
   );
+
+  const externalArrow = page.locator("#work a.arrow-shift-diagonal").first();
+  await externalArrow.hover();
+  await page.waitForTimeout(300);
+  const diagonalShift = await externalArrow
+    .locator("svg")
+    .evaluate((element) => getComputedStyle(element).transform);
+  check(
+    "external arrow shifts diagonally, not horizontally",
+    /matrix\(1, 0, 0, 1, [12](\.\d+)?, -[12](\.\d+)?\)/.test(diagonalShift),
+    diagonalShift,
+  );
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(150);
 

@@ -39,7 +39,7 @@ export function ProjectRow({ project, flipped }: ProjectRowProps) {
               href={project.repo}
               target="_blank"
               rel="noopener noreferrer"
-              className="arrow-shift group/title inline-flex min-h-11 items-center gap-2.5 py-px transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              className="arrow-shift arrow-shift-diagonal group/title inline-flex min-h-11 items-center gap-2.5 py-px transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
               {project.title}
               <svg
@@ -103,7 +103,7 @@ export function ProjectRow({ project, flipped }: ProjectRowProps) {
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="arrow-shift inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {project.liveLabel}
                 <svg
@@ -148,7 +148,7 @@ export function ProjectRow({ project, flipped }: ProjectRowProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Source code for ${project.title} on GitHub`}
-              className="arrow-shift inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Source
               <svg

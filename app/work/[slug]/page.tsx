@@ -174,7 +174,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="arrow-shift inline-flex min-h-11 items-center gap-1 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {link.label}
                   <svg
