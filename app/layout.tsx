@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
-import { SiteFooter } from "@/components/site-footer";
+import { Preloader } from "@/components/preloader";
+import { RouteFooter } from "@/components/route-footer";
 import { SiteHeader } from "@/components/site-header";
 import { personJsonLd, site } from "@/data/site";
 import "./globals.css";
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Faiz Syaiful Wafa, fullstack developer in training. I build web things by feel.",
+        alt: "Faiz Syaiful Wafa portfolio hero: I build web things by feel.",
       },
     ],
   },
@@ -94,6 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${jakarta.variable} ${jetbrains.variable} ${instrument.variable}`}
     >
       <body className="bg-paper text-ink antialiased">
+        <Preloader />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
@@ -105,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter />
+        <RouteFooter />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

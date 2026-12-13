@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const isLinks = pathname === "/links";
   const [active, setActive] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -123,36 +124,45 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-1">
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            {site.nav.map((item) => {
-              const isActive = isHome && active === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={homeHref(item.id)}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`group relative inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    isActive ? "text-ink" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  <span
-                    className={`font-mono text-[10px] tabular-nums transition-colors ${
-                      isActive ? "text-accent" : "text-muted"
+          {isLinks ? (
+            <Link
+              href="/#work"
+              className="inline-flex min-h-11 items-center px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Portfolio
+            </Link>
+          ) : (
+            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+              {site.nav.map((item) => {
+                const isActive = isHome && active === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={homeHref(item.id)}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`group relative inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      isActive ? "text-ink" : "text-muted hover:text-ink"
                     }`}
                   >
-                    {item.index}
-                  </span>
-                  {item.label}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-2.5 bottom-1 h-px origin-left bg-accent transition-transform duration-300 ${
-                      isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                    }`}
-                  />
-                </a>
-              );
-            })}
-          </nav>
+                    <span
+                      className={`font-mono text-[10px] tabular-nums transition-colors ${
+                        isActive ? "text-accent" : "text-muted"
+                      }`}
+                    >
+                      {item.index}
+                    </span>
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-2.5 bottom-1 h-px origin-left bg-accent transition-transform duration-300 ${
+                        isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
+                  </a>
+                );
+              })}
+            </nav>
+          )}
 
           <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-line md:block" />
           <ThemeToggle />
@@ -165,6 +175,7 @@ export function SiteHeader() {
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
             className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+            hidden={isLinks}
           >
             <span aria-hidden="true" className="grid w-5 gap-1.5">
               <span
@@ -185,7 +196,7 @@ export function SiteHeader() {
       <div
         id="mobile-menu"
         ref={menuPanelRef}
-        hidden={!menuOpen}
+        hidden={!menuOpen || isLinks}
         className="border-b border-line bg-paper md:hidden"
       >
         <nav aria-label="Sections" className="shell flex flex-col pb-3">

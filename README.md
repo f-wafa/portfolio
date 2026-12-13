@@ -46,10 +46,10 @@ node scripts/capture.mjs
 | `/work/code-to-snippet`                  | Case study for the snippet converter            |
 | `/notes`                                 | The build log index                             |
 | `/notes/[slug]`                          | Five real build notes, statically generated     |
-| `/links`                                 | Link-in-bio page for a profile bio              |
+| `/links`                                 | Minimal link-in-bio page for a profile bio      |
 | `/api/github`                            | Cached GitHub data used by the panel and client |
 | `/cv/faiz-syaiful-wafa-cv.pdf`           | The owner's real CV                             |
-| `/sitemap.xml`, `/robots.txt`, `/og.png` | Metadata and social assets                      |
+| `/sitemap.xml`, `/robots.txt`, `/og.png` | Metadata and a current-hero social preview      |
 | `/icon.svg`, `/apple-icon.png`           | Brand icons taken from the owner's repository   |
 
 Unknown note slugs return a real 404 page.
@@ -92,7 +92,8 @@ dated snapshot immediately and the panel shows the notice and the retry action.
   transition, and shows all content immediately.
 - The hero is decorative: it is loaded after the text, pauses off-screen and in hidden tabs, and is
   replaced by the SVG for reduced motion, save-data, touch, or missing WebGL.
-- The snippet and email actions announce their result through `aria-live` regions.
+- The snippet and contact form actions announce their result through `aria-live` regions. The contact form validates in place and composes a mailto draft; it says plainly that nothing is sent or stored.
+- A short preloader covers the first paint while fonts settle, then leaves within about one second. It is skipped for reduced motion and when scripting is off.
 
 ## Design record
 

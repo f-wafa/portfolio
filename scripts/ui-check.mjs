@@ -13,6 +13,34 @@ function check(name, condition, detail = "") {
 
 const browser = await chromium.launch({ executablePath: EDGE, headless: true });
 
+// ---------- Preloader ----------
+{
+  const { context, page } = await newPage();
+  await page.goto(BASE, { waitUntil: "commit" });
+  const preloader = page.locator(".preloader");
+  await preloader.waitFor({ state: "attached" });
+  const count = await preloader.count();
+  const opening = count
+    ? await preloader.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { opacity: style.opacity, visibility: style.visibility };
+      })
+    : { opacity: "0", visibility: "hidden" };
+  await page.waitForTimeout(1500);
+  const settled = count
+    ? await preloader.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { opacity: style.opacity, visibility: style.visibility };
+      })
+    : { opacity: "0", visibility: "hidden" };
+  check(
+    "brief preloader covers the first paint, then leaves",
+    count === 1 && opening.visibility !== "hidden" && settled.visibility === "hidden",
+    JSON.stringify({ opening, settled }),
+  );
+  await context.close();
+}
+
 async function newPage(options = {}) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -115,7 +143,7 @@ async function overflowAt(page, width) {
   await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
   for (const id of ["about", "work", "tools", "github", "contact"]) {
     await page.locator(`nav[aria-label="Primary"] a[href="#${id}"]`).first().click();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(400);
     const anchor = await page.evaluate((sectionId) => {
       const section = document.getElementById(sectionId);
       const header = document.querySelector("header");
@@ -135,6 +163,20 @@ async function overflowAt(page, width) {
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
+
+  const caseStudy = page.locator('#work a[href="/work/portfolio"]').first();
+  await caseStudy.hover();
+  await page.waitForTimeout(300);
+  const arrowShift = await caseStudy
+    .locator("svg")
+    .evaluate((element) => getComputedStyle(element).transform);
+  check(
+    "case study arrow shifts horizontally, not diagonally",
+    /matrix\(1, 0, 0, 1, [23](\.\d+)?, 0\)/.test(arrowShift),
+    arrowShift,
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(150);
 
   // LCP + JS weight
   const perf = await page.evaluate(async () => {
@@ -216,6 +258,10 @@ async function overflowAt(page, width) {
 
   // Snippet demo
   const demo = page.locator("details.group\\/demo");
+  check(
+    "snippet demo is called out",
+    (await demo.locator("summary").innerText()).includes("Try the live demo"),
+  );
   await demo.locator("summary").click();
   await page.waitForTimeout(300);
   check("snippet demo opens", (await demo.getAttribute("open")) !== null);
@@ -270,12 +316,27 @@ async function overflowAt(page, width) {
   );
   await page.screenshot({ path: ".evidence/snippet-demo.png", fullPage: false });
 
-  // Email copy
-  await page.locator("#contact").scrollIntoViewIfNeeded();
-  await page.locator("#contact").getByRole("button", { name: "Copy address" }).click();
+  // Email form and copy
+  const contact = page.locator("#contact");
+  await contact.scrollIntoViewIfNeeded();
+  await contact.getByRole("button", { name: /Or copy/ }).click();
   await page.waitForTimeout(300);
   const emailClip = await page.evaluate(() => navigator.clipboard.readText());
   check("email copy works", emailClip.includes("@"), emailClip);
+
+  check(
+    "contact form fields are present",
+    (await contact.locator("form input, form textarea").count()) === 3,
+  );
+  await contact.locator("#contact-name").fill("UI Check");
+  await contact.locator("#contact-email").fill("ui-check@example.com");
+  await contact.locator("#contact-message").fill("Testing the contact form.");
+  await contact.getByRole("button", { name: "Compose email" }).click();
+  await page.waitForTimeout(500);
+  check(
+    "contact form opens a draft and reports it",
+    /opening a draft/i.test(await contact.locator("form p[role='status']").innerText()),
+  );
 
   // GitHub panel
   const gh = page.locator("#github");
@@ -298,6 +359,7 @@ async function overflowAt(page, width) {
 
   // Keyboard skip link
   await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1300);
   await page.keyboard.press("Tab");
   await page.waitForTimeout(350);
   const skipFocused = await page.evaluate(() => document.activeElement?.textContent?.trim());
@@ -411,6 +473,33 @@ async function overflowAt(page, width) {
     Boolean(linkCard && linkCard.width <= 600),
     `${Math.round(linkCard?.width ?? 0)}px`,
   );
+  const linkChrome = await page.evaluate(() => {
+    const anchors = Array.from(document.querySelectorAll("a"));
+    return {
+      nav: document.querySelectorAll('nav[aria-label="Primary"]').length,
+      footer: document.querySelectorAll("footer").length,
+      contact: anchors.some(
+        (anchor) =>
+          anchor.getAttribute("href") === "/#contact" &&
+          /contact me/i.test(anchor.textContent ?? ""),
+      ),
+      draft: anchors.some((anchor) => /open email draft/i.test(anchor.textContent ?? "")),
+      gradient: Array.from(document.querySelectorAll("main div")).some((element) =>
+        getComputedStyle(element).backgroundImage.includes("radial-gradient"),
+      ),
+    };
+  });
+  check(
+    "links page keeps the header minimal and drops the full footer",
+    linkChrome.nav === 0 && linkChrome.footer === 0,
+    JSON.stringify(linkChrome),
+  );
+  check(
+    "links contact points to the portfolio email form",
+    linkChrome.contact && !linkChrome.draft,
+    JSON.stringify(linkChrome),
+  );
+  check("links page has no decorative gradient", !linkChrome.gradient);
   const api = await page.request.get(`${BASE}/api/github`);
   const body = await api.json();
   check(

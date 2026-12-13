@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { EmailActions } from "@/components/email-actions";
+import { ContactForm } from "@/components/contact-form";
 import { Reveal } from "@/components/reveal";
-import { contactLinks, mailtoHref, site } from "@/data/site";
+import { contactLinks, site } from "@/data/site";
 
 export function Contact() {
   return (
@@ -33,19 +33,7 @@ export function Contact() {
                 {site.sections.contact.intro}
               </p>
 
-              <div className="mt-10 rounded-sm border border-line bg-surface p-5 sm:p-6">
-                <p className="marker">Write to me</p>
-                <a
-                  href={mailtoHref()}
-                  className="mt-2 inline-flex min-h-11 items-center break-all py-px font-mono text-[clamp(1.125rem,3.4vw,1.75rem)] tracking-[-0.02em] underline decoration-line underline-offset-[5px] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-                >
-                  {site.email}
-                </a>
-                <EmailActions email={site.email} mailto={mailtoHref()} />
-                <p className="mt-2 text-xs leading-relaxed text-muted">
-                  The draft opens in your email app. There is no form and no server to send to.
-                </p>
-              </div>
+              <ContactForm />
             </Reveal>
           </div>
 

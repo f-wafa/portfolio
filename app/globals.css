@@ -173,6 +173,72 @@ body::before {
   }
 }
 
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  background-color: var(--paper);
+  pointer-events: none;
+  animation: preloader-exit 0.3s var(--ease-out) 0.78s forwards;
+  transition:
+    opacity 0.32s var(--ease-out),
+    visibility 0s linear 0.32s;
+}
+
+.preloader-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes preloader-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.preloader-mark {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.preloader-track {
+  width: 72px;
+  height: 1px;
+  overflow: hidden;
+  background-color: var(--line);
+}
+
+.preloader-track::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background-color: var(--accent);
+  transform-origin: left;
+  animation: preloader-fill 0.62s var(--ease-out) forwards;
+}
+
+@keyframes preloader-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .preloader {
+    display: none;
+  }
+}
+
 .skip-link {
   position: fixed;
   top: 12px;
@@ -229,7 +295,7 @@ body::before {
 
 .arrow-shift:hover svg,
 .arrow-shift:focus-visible svg {
-  transform: translate(2px, -2px);
+  transform: translateX(3px);
 }
 
 .heading-mask {

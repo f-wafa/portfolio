@@ -130,15 +130,21 @@ export function SnippetDemo() {
   }
 
   return (
-    <details className="group/demo mt-4 overflow-hidden rounded-sm border border-line bg-surface">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 border-b border-line px-4 py-3 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-        <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="marker">Live demo</span>
-          <span className="hidden font-mono text-[11px] text-muted sm:inline">
-            portfolio-demo.code-snippets
+    <details
+      id="snippet-demo"
+      className="group/demo mt-5 scroll-mt-24 overflow-hidden rounded-sm border border-accent/60 bg-surface"
+    >
+      <summary className="flex min-h-16 cursor-pointer list-none items-start justify-between gap-3 border-b border-transparent bg-accent/[0.06] px-4 py-3 transition-colors hover:bg-accent/[0.1] group-open/demo:border-accent/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:items-center [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span className="text-sm font-semibold text-ink">Try the live demo</span>
+            <span className="font-mono text-[10px] text-accent">code-to-snippet</span>
+          </span>
+          <span className="text-xs leading-relaxed text-muted">
+            Paste code, keep placeholders, then copy or download a snippet file.
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-muted transition-colors group-hover/demo:text-accent">
+        <span className="inline-flex shrink-0 items-center gap-1.5 pt-0.5 font-mono text-[11px] text-accent transition-colors group-hover/demo:text-accent-hover sm:pt-0">
           <span className="group-open/demo:hidden">Open</span>
           <span className="hidden group-open/demo:inline">Close</span>
           <svg
@@ -149,7 +155,7 @@ export function SnippetDemo() {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="h-3.5 w-3.5 transition-transform group-open/demo:rotate-180"
+            className="h-4 w-4 transition-transform group-open/demo:rotate-180"
           >
             <path d="m4 6 4 4 4-4" />
           </svg>
