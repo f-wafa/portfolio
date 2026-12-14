@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Portfolio v2 for Faiz Syaiful Wafa (`f-wafa`). This file is the working direction for the build. The PRD is the source of truth for content; this file records the design decisions that turn it into a site.
+Portfolio for Faiz Syaiful Wafa (`f-wafa`). This file is the working direction for the build. The PRD is the source of truth for content; this file records the design decisions that turn it into a site.
 
 ## Design Read
 
@@ -129,15 +129,15 @@ The serif italic is limited to the word that carries the sentence (`feel`, `out 
 
 ### Composition per section
 
-| Section | Composition                                                                | Reason                                                                                     |
-| ------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Hero    | Asymmetric split, type left, lattice right, status strip across the bottom | The headline leads; the diagram confirms identity; the strip states what is happening now. |
-| About   | Heading and meta rail left, three paragraphs right                         | Facts can be scanned first, the story second.                                              |
-| Work    | Alternating text and screenshot rows with oversized serif index            | Two projects should read as two chapters, not two cards.                                   |
-| Tools   | Search bar over three bordered columns, native disclosure rows             | This is a reference list, so density and filtering matter more than cards.                 |
-| GitHub  | Surface panel: four numbers, calendar with streak, languages with commits | Each block maps to a future profile README card, so the web panel and the README can share one data source. |
-| Links   | Centered link-in-bio stack on the open page, minimal header, no full footer | This route is opened from a bio, so a narrow thumb-first stack fits the job better.        |
-| Contact | Large question and a real message form, then a plain two-column link list  | The page ends with a working action, not a mailto-only dead end.                           |
+| Section | Composition                                                                 | Reason                                                                                                      |
+| ------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Hero    | Asymmetric split, type left, lattice right, status strip across the bottom  | The headline leads; the diagram confirms identity; the strip states what is happening now.                  |
+| About   | Heading and meta rail left, three paragraphs right                          | Facts can be scanned first, the story second.                                                               |
+| Work    | Alternating text and screenshot rows with oversized serif index             | Two projects should read as two chapters, not two cards.                                                    |
+| Tools   | Search bar over three bordered columns, native disclosure rows              | This is a reference list, so density and filtering matter more than cards.                                  |
+| GitHub  | Surface panel: four numbers, calendar with streak, languages with commits   | Each block maps to a future profile README card, so the web panel and the README can share one data source. |
+| Links   | Centered link-in-bio stack on the open page, minimal header, no full footer | This route is opened from a bio, so a narrow thumb-first stack fits the job better.                         |
+| Contact | Large question and a real message form, then a plain two-column link list   | The page ends with a working action, not a mailto-only dead end.                                            |
 
 ## Motion
 

@@ -1,7 +1,8 @@
-## `🤖 Build with AI Assistance` 
-# Faiz Syaiful Wafa, portfolio v2
+## `🤖 Build with AI Assistance`
 
-The personal portfolio of Faiz Syaiful Wafa (`f-wafa`), built from the living site at
+# Faiz Syaiful Wafa, portfolio
+
+The personal portfolio of Faiz Syaiful Wafa (`f-wafa`), live at
 [f-wafa.vercel.app](https://f-wafa.vercel.app). The page is a five-part index of the work: About,
 Work, Tools, GitHub, and Contact. Light and dark themes share one token set; the hero diagram,
 project screenshots, notes, and CV are the owner's real assets.
