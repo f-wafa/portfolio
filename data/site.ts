@@ -27,7 +27,7 @@ export const site = {
   now: {
     label: "Now",
     text: "Building small web tools after class.",
-    lastPush: "Last push 10 Dec 2026",
+    lastPushLabel: "Last push",
     lastPushHref: "https://github.com/f-wafa",
   },
   nav: [

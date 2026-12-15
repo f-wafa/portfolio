@@ -42,6 +42,7 @@ export type GitHubData = {
   status: "live" | "snapshot";
   fetchedAt: string;
   note: string | null;
+  lastPush: string;
   stats: GitHubStats;
   languages: GitHubLanguage[];
   commits: GitHubCommit[];
@@ -103,6 +104,7 @@ type GitHubRepo = {
   name: string;
   fork: boolean;
   language: string | null;
+  pushed_at: string | null;
 };
 
 type GitHubCommitResponse = {
@@ -175,12 +177,22 @@ function streakFromCalendar(cells: ContributionDay[]): GitHubStreak {
   };
 }
 
+function lastPushFromRepos(repos: GitHubRepo[]): string | null {
+  const pushes = repos
+    .filter((repo) => !repo.fork && repo.pushed_at)
+    .map((repo) => repo.pushed_at as string)
+    .sort();
+  const latest = pushes[pushes.length - 1];
+  return latest ? latest.slice(0, 10) : null;
+}
+
 function toSnapshotData(note: string | null, calendar = snapshotCalendar()): GitHubData {
   const active = calendar.filter((day) => day.count > 0);
   return {
     status: "snapshot",
     fetchedAt: githubSnapshot.fetchedAt,
     note,
+    lastPush: SNAPSHOT_COMMITS[0].date,
     stats: {
       shipped: 2,
       repos: 3,
@@ -383,6 +395,7 @@ export async function getGitHubData(): Promise<GitHubData> {
       status: "live",
       fetchedAt: new Date().toISOString(),
       note,
+      lastPush: lastPushFromRepos(repos) ?? SNAPSHOT_COMMITS[0].date,
       stats: {
         shipped: projectRepos.length,
         repos: user.public_repos,

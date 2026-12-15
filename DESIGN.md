@@ -201,6 +201,7 @@ Rules:
 - The favicon and Apple icon are the owner's own assets, copied from `github.com/f-wafa/portfolio`. The OpenGraph image is a real 1200 by 630 capture of the current hero. No portrait, client logo, or award mark was invented.
 - The GitHub profile README depends on three SVG cards served from this app at `/readme/*.svg`. They are kept as real server routes so replacing the repository does not break the profile.
 - GitHub numbers come from the REST API where the API can provide them. Contribution totals and streaks come from the contribution page. A dated snapshot from 11 Dec 2026 is the fallback, and the UI labels it as a snapshot.
+- The Now strip's last-push date is read from the same hourly GitHub fetch as the panel, never typed into `data/`: it takes the latest `pushed_at` across the account's non-fork repositories and adds "(snapshot)" when the dated fallback is showing.
 - No testimonials, awards, customer counts, or performance claims are invented.
 - Performance numbers were measured on 13 Dec 2026 against the local production build, not estimated.
 

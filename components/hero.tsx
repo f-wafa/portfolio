@@ -1,8 +1,12 @@
 import { HeroVisual } from "@/components/hero-visual";
 import { Magnetic } from "@/components/magnetic";
 import { site } from "@/data/site";
+import { formatDate } from "@/lib/format";
+import { getGitHubData } from "@/lib/github";
 
-export function Hero() {
+export async function Hero() {
+  const { lastPush, status } = await getGitHubData();
+
   return (
     // The header is 64px tall plus its 1px border, so the wrapper subtracts both and the Now strip
     // lands exactly on the fold instead of a pixel under it.
@@ -91,7 +95,8 @@ export function Hero() {
             <span className="text-[0.9375rem] leading-relaxed text-ink">{site.now.text}</span>
           </p>
           <p className="shrink-0 font-mono text-[11px] text-muted">
-            {site.now.lastPush}
+            {site.now.lastPushLabel} {formatDate(lastPush)}
+            {status === "snapshot" ? " (snapshot)" : ""}
             <span aria-hidden="true"> · </span>
             <a
               href={site.now.lastPushHref}
