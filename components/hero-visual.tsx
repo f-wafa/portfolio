@@ -81,10 +81,7 @@ export function HeroVisual() {
   }, []);
 
   return (
-    <div
-      ref={container}
-      className="relative mx-auto w-full max-w-[280px] sm:max-w-[390px] lg:max-w-[540px]"
-    >
+    <div ref={container} className="relative mx-auto w-full">
       <div className="relative aspect-square">
         <div
           role="img"
@@ -107,8 +104,8 @@ export function HeroVisual() {
         </div>
       </div>
 
-      {enabled ? (
-        <div className="mt-1 flex justify-end">
+      <div className="mt-1 flex min-h-11 items-center justify-center pointer-coarse:hidden">
+        {enabled ? (
           <button
             type="button"
             onClick={() => setPaused((value) => !value)}
@@ -145,8 +142,8 @@ export function HeroVisual() {
             )}
             <span aria-hidden="true">{paused ? "Play motion" : "Pause motion"}</span>
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -113,7 +113,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper">
-      <div className="shell flex h-16 items-center justify-between gap-4">
+      <div className="shell relative flex h-16 items-center justify-between gap-4">
         <Link
           href="/#top"
           className="-mx-2 inline-flex min-h-11 items-center px-2 text-xl font-semibold tracking-[-0.04em]"
@@ -123,48 +123,56 @@ export function SiteHeader() {
           <span className="sr-only">, {site.name}, back to top</span>
         </Link>
 
-        <div className="flex items-center gap-1">
-          {isLinks ? (
-            <Link
-              href="/#work"
-              className="inline-flex min-h-11 items-center px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Portfolio
-            </Link>
-          ) : (
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        {isLinks ? (
+          <Link
+            href="/#work"
+            className="absolute left-1/2 top-1/2 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Portfolio
+          </Link>
+        ) : (
+          <nav
+            aria-label="Primary"
+            className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block"
+          >
+            <ul className="group flex items-center">
               {site.nav.map((item) => {
                 const isActive = isHome && active === item.id;
                 return (
-                  <a
-                    key={item.id}
-                    href={homeHref(item.id)}
-                    aria-current={isActive ? "location" : undefined}
-                    className={`group relative inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      isActive ? "text-ink" : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    <span
-                      className={`font-mono text-[10px] tabular-nums transition-colors ${
-                        isActive ? "text-accent" : "text-muted"
+                  <li key={item.id}>
+                    <a
+                      href={homeHref(item.id)}
+                      aria-current={isActive ? "location" : undefined}
+                      aria-label={`${item.index} ${item.label}`}
+                      className={`group/item relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        isActive ? "text-ink" : "text-muted hover:text-ink"
                       }`}
                     >
-                      {item.index}
-                    </span>
-                    {item.label}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-2.5 bottom-1 h-px origin-left bg-accent transition-transform duration-300 ${
-                        isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                      }`}
-                    />
-                  </a>
+                      <span
+                        className={`font-mono text-[10px] tabular-nums transition-colors ${
+                          isActive ? "text-accent" : "text-muted group-hover:text-ink"
+                        }`}
+                      >
+                        {item.index}
+                      </span>
+                      <span className="ml-1.5 w-[3.5rem] overflow-hidden whitespace-nowrap text-left opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+                        {item.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-2 bottom-1 h-px origin-center bg-accent transition-transform duration-300 ${
+                          isActive ? "scale-x-100" : "scale-x-0 group-hover/item:scale-x-100"
+                        }`}
+                      />
+                    </a>
+                  </li>
                 );
               })}
-            </nav>
-          )}
+            </ul>
+          </nav>
+        )}
 
-          <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-line md:block" />
+        <div className="flex items-center gap-1">
           <ThemeToggle />
 
           <button

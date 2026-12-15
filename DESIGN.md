@@ -6,11 +6,11 @@ Portfolio for Faiz Syaiful Wafa (`f-wafa`). This file is the working direction f
 
 Reading this as: a personal portfolio for a developer in training, in a paper-and-ink editorial language, dial **ENERGY 2 / RHYTHM 3 / MOTION 2**.
 
-| Dial   | Value | Reason                                                                                                                                                              |
-| ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ENERGY | 2     | The page should greet a visitor with a large headline and a living diagram, not with a wall of animation.                                                           |
-| RHYTHM | 3     | The five sections have different jobs, so they get different compositions: split hero, definition list, project index, dense tool list, data panel, closing letter. |
-| MOTION | 2     | One signature interaction, two supporting behaviours, and quiet state changes. Enough movement to feel authored, not enough to slow reading.                        |
+| Dial   | Value | Reason                                                                                                                                                                 |
+| ------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ENERGY | 2     | The page should greet a visitor with a large headline and a living diagram, not with a wall of animation.                                                              |
+| RHYTHM | 3     | The five sections have different jobs, so they get different compositions: centered hero, definition list, project index, dense tool list, data panel, closing letter. |
+| MOTION | 2     | One signature interaction, two supporting behaviours, and quiet state changes. Enough movement to feel authored, not enough to slow reading.                           |
 
 The voice stays the owner's: short sentences, specific facts, first person, no promotion. The palette stays paper, ink, one rust accent. The site should still feel like Faiz if the wordmark is swapped out, because the lattice diagram, the mono data labels, and the serif accent word are the identity motif, not decoration borrowed from a gallery.
 
@@ -105,12 +105,12 @@ Palette rule: neutrals plus one accent. Chart ramps are a data layer, not page d
 | Labels and data | JetBrains Mono, 100 to 800, fallback Arial            | Section numbers, dates, tags, counters, commit messages.                    |
 | Accent word     | Instrument Serif italic 400, fallback Times New Roman | Exactly one keyword per heading, and the large numbers in the GitHub panel. |
 
-| Level      | Size                           | Weight     | Line height | Tracking                          |
-| ---------- | ------------------------------ | ---------- | ----------- | --------------------------------- |
-| Hero       | `clamp(2.5rem, 7.4vw, 5.6rem)` | 600        | 0.96        | -0.045em                          |
-| Section    | `clamp(2rem, 4.6vw, 3.35rem)`  | 600        | 1.02        | -0.04em                           |
-| Body       | 1.0625rem to 1.125rem          | 400        | 1.7         | normal                            |
-| Mono label | 11px                           | 400 to 500 | 1.5         | 0.16em for uppercase markers only |
+| Level      | Size                                        | Weight     | Line height | Tracking                          |
+| ---------- | ------------------------------------------- | ---------- | ----------- | --------------------------------- |
+| Hero       | `clamp(2.75rem, min(7.4vw, 8.8vh), 5.6rem)` | 600        | 0.96        | -0.045em                          |
+| Section    | `clamp(2rem, 4.6vw, 3.35rem)`               | 600        | 1.02        | -0.04em                           |
+| Body       | 1.0625rem to 1.125rem                       | 400        | 1.7         | normal                            |
+| Mono label | 11px                                        | 400 to 500 | 1.5         | 0.16em for uppercase markers only |
 
 The serif italic is limited to the word that carries the sentence (`feel`, `out loud`, `real`, `kit`, `trail`, `building`) and to the four large GitHub numbers. It is not a second body font.
 
@@ -119,6 +119,7 @@ The serif italic is limited to the word that carries the sentence (`feel`, `out 
 - Content width 1180px, gutters 20px on phones and 32px from `sm`.
 - A 12-column grid for the large sections, collapsing to one column below 1024px.
 - Header 65px including the border, sticky, one hairline border. In-page anchors use the same 65px scroll margin so a section edge lands exactly under the header.
+- The primary navigation is centred between the wordmark and the theme toggle. Each item shows only its mono index until the pointer or keyboard focus arrives on the list, then the labels fade in beside the numbers; the active section keeps a hairline underline. The reserved label width means the row never shifts, and the mobile menu keeps the full labels.
 - Section rhythm: 80px to 112px of vertical space, varied by section rather than uniform.
 - Radii: 4px for buttons and cards, 3px for tags. The link-in-bio page uses the same 4px radius, with no outer card.
 - Noise: fractal SVG on a fixed 160px tile at 0.07 opacity with `z-index: -1`, so it textures the paper but stays behind every control and text node.
@@ -129,15 +130,15 @@ The serif italic is limited to the word that carries the sentence (`feel`, `out 
 
 ### Composition per section
 
-| Section | Composition                                                                 | Reason                                                                                                      |
-| ------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Hero    | Asymmetric split, type left, lattice right, status strip across the bottom  | The headline leads; the diagram confirms identity; the strip states what is happening now.                  |
-| About   | Heading and meta rail left, three paragraphs right                          | Facts can be scanned first, the story second.                                                               |
-| Work    | Alternating text and screenshot rows with oversized serif index             | Two projects should read as two chapters, not two cards.                                                    |
-| Tools   | Search bar over three bordered columns, native disclosure rows              | This is a reference list, so density and filtering matter more than cards.                                  |
-| GitHub  | Surface panel: four numbers, calendar with streak, languages with commits   | Each block maps to a future profile README card, so the web panel and the README can share one data source. |
-| Links   | Centered link-in-bio stack on the open page, minimal header, no full footer | This route is opened from a bio, so a narrow thumb-first stack fits the job better.                         |
-| Contact | Large question and a real message form, then a plain two-column link list   | The page ends with a working action, not a mailto-only dead end.                                            |
+| Section | Composition                                                                           | Reason                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero    | Centred stack: lattice, meta line, headline, subtitle, actions, then the status strip | One axis reads top to bottom in a single pass; the diagram sits above the words as the mark, and the strip closes the screen with what is happening now. |
+| About   | Heading and meta rail left, three paragraphs right                                    | Facts can be scanned first, the story second.                                                                                                            |
+| Work    | Alternating text and screenshot rows with oversized serif index                       | Two projects should read as two chapters, not two cards.                                                                                                 |
+| Tools   | Search bar over three bordered columns, native disclosure rows                        | This is a reference list, so density and filtering matter more than cards.                                                                               |
+| GitHub  | Surface panel: four numbers, calendar with streak, languages with commits             | Each block maps to a future profile README card, so the web panel and the README can share one data source.                                              |
+| Links   | Centered link-in-bio stack on the open page, minimal header, no full footer           | This route is opened from a bio, so a narrow thumb-first stack fits the job better.                                                                      |
+| Contact | Large question and a real message form, then a plain two-column link list             | The page ends with a working action, not a mailto-only dead end.                                                                                         |
 
 ## Motion
 
@@ -149,11 +150,13 @@ The serif italic is limited to the word that carries the sentence (`feel`, `out 
 | Button press   | `scale(0.97)`, 0.14s                                                      |
 | Theme change   | circle clip-path, 0.56s                                                   |
 | Lattice orbit  | about 78s per rotation, paused when out of view or by the visible control |
+| Nav labels     | opacity only, 0.3s; the row reserves the label width so nothing shifts    |
 
 Round two decisions:
 
 - The 3D camera sits at z 7.8 so the orbit ring clears the artboard at every pointer lean.
-- The motion control sits below the artwork as a labelled 44px button, not inside the diagram.
+- The hero is one centred column and the first screen is one composition. The lattice, headline, and the gaps around them are sized with `min(vw, vh)` clamps, so the stack and the Now strip end exactly at the fold on a 900px and a 768px-tall screen instead of clipping the strip.
+- The motion control sits below the artwork as a labelled 44px button, not inside the diagram. Its row is reserved from the first paint and hidden on coarse pointers, so the button never shifts the headline when the scene starts and touch devices do not carry an empty row.
 - Section tracking uses a scroll probe just below the header, not an intersection band. The probe marks the last section whose top has passed it, and the final section owns the bottom of the page.
 - The links page keeps the shared wordmark and theme toggle, drops the primary nav and the full footer, and shows one narrow link stack. Contact there points to the form at `/#contact`.
 - The contact section uses a real form (name, email, message) that validates in place and composes a mailto draft. The page says clearly that nothing is sent or stored.
@@ -214,7 +217,7 @@ The page has no third-party runtime, no animation package, and no client-side da
 
 ### Measured checks
 
-The production build was exercised in Microsoft Edge through Playwright on 13 Dec 2026. The run covered 104 checks: light and dark themes, the brief preloader and its exit, the theme transition, hero motion pause and the control's place below the artwork, the page grain sitting behind the CTA, all five anchor targets landing at the 65px header edge with the matching nav item marked current, the mobile menu reaching GitHub at the same edge, a horizontal arrow shift on case study links, a diagonal shift on external links, tool search and clear, tool disclosure rows, the called-out snippet demo with its placeholder toggle and file download, the three profile SVG cards, clipboard copy, the contact form and its draft status, the mobile menu including Escape and focus return, skip link and keyboard order, internal routes, the CV PDF, `/icon.svg`, `/apple-icon.png`, `/og.png`, the GitHub route, 404 handling, reduced motion, the minimal link-in-bio page, and overflow at 320, 360, 375, 390, 768, 1024, and 1440px. All 104 passed after the final build.
+The production build was exercised in Microsoft Edge through Playwright on 13 Dec 2026. The run covered 104 checks: light and dark themes, the brief preloader and its exit, the theme transition, hero motion pause and the control's place below the artwork, the page grain sitting behind the CTA, all five anchor targets landing at the 65px header edge with the matching nav item marked current, the mobile menu reaching GitHub at the same edge, a horizontal arrow shift on case study links, a diagonal shift on external links, tool search and clear, tool disclosure rows, the called-out snippet demo with its placeholder toggle and file download, the three profile SVG cards, clipboard copy, the contact form and its draft status, the mobile menu including Escape and focus return, skip link and keyboard order, internal routes, the CV PDF, `/icon.svg`, `/apple-icon.png`, `/og.png`, the GitHub route, 404 handling, reduced motion, the minimal link-in-bio page, and overflow at 320, 360, 375, 390, 768, 1024, and 1440px. All 104 passed after the final build. The same suite passed 104 of 104 again after the hero became a centred stack; the hero plus the Now strip were also measured to end exactly at the viewport edge at 1920×1080, 1440×900, 1366×768, 1280×800, and 1024×768, with CLS at 0.0008 or below.
 
 A separate offline run with `GITHUB_OFFLINE=1` passed 9 fallback checks: the API returned the snapshot, the panel showed the dated notice and retry action, the stats and contribution cells still rendered, and the retry loop stayed honest while the source was unavailable.
 
