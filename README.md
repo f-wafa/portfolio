@@ -1,5 +1,5 @@
 ## `🤖 Build with AI Assistance`
-
+<!-- IDK JUST FOR STREAK -->
 # Faiz Syaiful Wafa, portfolio
 
 The personal portfolio of Faiz Syaiful Wafa (`f-wafa`), live at
