@@ -85,13 +85,15 @@ type RepoLanguages = {
   bytes: Record<string, number>;
 };
 
-// Verified copy for the two published projects. Future repositories fall back
+// Verified copy for the published projects. Future repositories fall back
 // to the description in the GitHub API, so the list keeps updating by itself.
 const REPO_COPY: Record<string, string> = {
   "code-to-snippet":
     "A browser tool that turns plain code into ready-to-use VS Code snippets. It keeps placeholders intact, copies, and downloads the file without sending code anywhere.",
   portfolio:
     "The site you are reading: design, content, and the WebGL hero all live in one repository.",
+  taskvas:
+    "A local task board and Figma-like canvas where AI agents write tasks and plain HTML/CSS prototypes for you to review on 127.0.0.1.",
 };
 
 // Public repos that are not portfolio work: scratch builds and inside jokes.
@@ -99,6 +101,16 @@ const REPO_COPY: Record<string, string> = {
 const HIDDEN_REPOS = new Set(["impress-my-teacher"]);
 
 const FALLBACK_PROJECTS: Project[] = [
+  {
+    name: "taskvas",
+    description: REPO_COPY.taskvas,
+    url: "https://github.com/f-wafa/taskvas",
+    liveUrl: null,
+    language: "JavaScript",
+    topics: [],
+    updatedAt: "2026-12-18T07:01:00Z",
+    license: "MIT",
+  },
   {
     name: "code-to-snippet",
     description: REPO_COPY["code-to-snippet"],
@@ -122,13 +134,13 @@ const FALLBACK_PROJECTS: Project[] = [
 ];
 
 const FALLBACK_USER: Snapshot["user"] = {
-  public_repos: 3,
+  public_repos: 4,
   followers: 1,
   following: 0,
   created_at: "2026-09-28T23:36:11Z",
 };
 
-const FALLBACK_AT = "2026-11-15T00:00:00.000Z";
+const FALLBACK_AT = "2026-12-18T00:00:00.000Z";
 
 function pagesUrl(name: string) {
   return `https://${USERNAME}.github.io/${name}/`;

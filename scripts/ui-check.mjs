@@ -444,6 +444,7 @@ async function overflowAt(page, width) {
     ["/notes/one-range-two-cards", "range"],
     ["/work/portfolio", "Portfolio"],
     ["/work/code-to-snippet", "Code to Snippet"],
+    ["/work/taskvas", "Taskvas"],
     ["/links", "Faiz Syaiful Wafa"],
   ];
   for (const [route, needle] of routes) {

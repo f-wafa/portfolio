@@ -26,6 +26,12 @@ const snippetCase: ToolEntry = {
   kind: "Case study",
 };
 
+const taskvasCase: ToolEntry = {
+  title: "Taskvas",
+  href: "/work/taskvas",
+  kind: "Case study",
+};
+
 const notes = {
   snippet: {
     title: "The three characters that break a snippet",
@@ -66,27 +72,27 @@ export const toolGroups: ToolGroup[] = [
   {
     title: "Languages and frontend",
     tools: [
-      { name: "JavaScript", entries: [snippetCase, notes.snippet] },
+      { name: "JavaScript", entries: [snippetCase, notes.snippet, taskvasCase] },
       { name: "TypeScript", entries: portfolioNotes },
       { name: "React", entries: portfolioNotes },
       { name: "Next.js", entries: portfolioNotes },
       { name: "Tailwind CSS", entries: portfolioNotes },
-      { name: "HTML", entries: [snippetCase, notes.snippet] },
-      { name: "CSS", entries: [portfolioCase, snippetCase, notes.theme] },
+      { name: "HTML", entries: [snippetCase, notes.snippet, taskvasCase] },
+      { name: "CSS", entries: [portfolioCase, snippetCase, notes.theme, taskvasCase] },
       { name: "Markdown", entries: [] },
     ],
   },
   {
     title: "Backend and tools",
     tools: [
-      { name: "Node.js", entries: [] },
+      { name: "Node.js", entries: [taskvasCase] },
       { name: "MongoDB", entries: [] },
       { name: "Git", entries: [] },
       {
         name: "GitHub",
         entries: [portfolioCase, snippetCase, notes.range, notes.card, notes.hero],
       },
-      { name: "npm", entries: [] },
+      { name: "npm", entries: [taskvasCase] },
     ],
   },
   {

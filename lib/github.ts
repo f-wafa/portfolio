@@ -72,25 +72,25 @@ const SNAPSHOT_LANGUAGES: GitHubLanguage[] = [
 const SNAPSHOT_COMMITS: GitHubCommit[] = [
   {
     sha: "snapshot-1",
-    message: "feat: enhance button interactions with press effects and improve animations",
-    date: "2026-12-10",
-    displayDate: formatDate("2026-12-10"),
-    repo: "portfolio",
-    url: "https://github.com/f-wafa/portfolio",
+    message: "Add demo GIF and screenshots, refresh README launch copy",
+    date: "2026-12-18",
+    displayDate: formatDate("2026-12-18"),
+    repo: "taskvas",
+    url: "https://github.com/f-wafa/taskvas",
   },
   {
     sha: "snapshot-2",
-    message: "feat: enhance project row layout and improve image handling",
-    date: "2026-12-10",
-    displayDate: formatDate("2026-12-10"),
-    repo: "portfolio",
-    url: "https://github.com/f-wafa/portfolio",
+    message: "Fix demo GIF LZW code-size timing",
+    date: "2026-12-18",
+    displayDate: formatDate("2026-12-18"),
+    repo: "taskvas",
+    url: "https://github.com/f-wafa/taskvas",
   },
   {
     sha: "snapshot-3",
-    message: "content: add a note on the shared streak range",
-    date: "2026-12-08",
-    displayDate: formatDate("2026-12-08"),
+    message: "Read the hero last-push date from GitHub data",
+    date: "2026-12-15",
+    displayDate: formatDate("2026-12-15"),
     repo: "portfolio",
     url: "https://github.com/f-wafa/portfolio",
   },
@@ -194,8 +194,8 @@ function toSnapshotData(note: string | null, calendar = snapshotCalendar()): Git
     note,
     lastPush: SNAPSHOT_COMMITS[0].date,
     stats: {
-      shipped: 2,
-      repos: 3,
+      shipped: 3,
+      repos: 4,
       languages: 4,
       contributions: githubSnapshot.total,
     },
@@ -315,37 +315,45 @@ async function fetchContributionsHtml() {
 }
 
 export async function getGitHubData(): Promise<GitHubData> {
+  const snapshotDate = formatDate(githubSnapshot.fetchedAt.slice(0, 10));
   const fallbackCalendar = snapshotCalendar();
   const fallback = toSnapshotData(
-    "GitHub did not answer. Showing the 11 Dec 2026 snapshot.",
+    `GitHub did not answer. Showing the ${snapshotDate} snapshot.`,
     fallbackCalendar,
   );
 
   if (process.env.GITHUB_OFFLINE === "1") {
     return toSnapshotData(
-      "GitHub is offline for this check. Showing the 11 Dec 2026 snapshot.",
+      `GitHub is offline for this check. Showing the ${snapshotDate} snapshot.`,
       fallbackCalendar,
     );
   }
 
   try {
-    const [user, repos, commits] = await Promise.all([
+    const [user, repos] = await Promise.all([
       fetchJson<GitHubUser>("https://api.github.com/users/f-wafa"),
       fetchJson<GitHubRepo[]>("https://api.github.com/users/f-wafa/repos?per_page=100"),
-      fetchJson<GitHubCommitResponse[]>(
-        "https://api.github.com/repos/f-wafa/portfolio/commits?per_page=10",
-      ),
     ]);
 
     const projectRepos = repos.filter((repo) => !repo.fork && repo.name !== "f-wafa");
-    const languageBytes: Record<string, number> = {};
-    const languageResults = await Promise.allSettled(
-      projectRepos.map((repo) =>
-        fetchJson<Record<string, number>>(
-          `https://api.github.com/repos/f-wafa/${repo.name}/languages`,
+    const [languageResults, commitResults] = await Promise.all([
+      Promise.allSettled(
+        projectRepos.map((repo) =>
+          fetchJson<Record<string, number>>(
+            `https://api.github.com/repos/f-wafa/${repo.name}/languages`,
+          ),
         ),
       ),
-    );
+      Promise.allSettled(
+        projectRepos.map((repo) =>
+          fetchJson<GitHubCommitResponse[]>(
+            `https://api.github.com/repos/f-wafa/${repo.name}/commits?per_page=10`,
+          ),
+        ),
+      ),
+    ]);
+
+    const languageBytes: Record<string, number> = {};
     for (const result of languageResults) {
       if (result.status !== "fulfilled") continue;
       for (const [name, bytes] of Object.entries(result.value)) {
@@ -374,20 +382,35 @@ export async function getGitHubData(): Promise<GitHubData> {
       projectRepos.map((repo) => repo.language).filter((value): value is string => Boolean(value)),
     );
 
-    const recentCommits = commits
-      .filter((commit) => isUsefulCommit(commit.commit.message))
+    const recentCommits = commitResults
+      .flatMap((result, index) => {
+        if (result.status !== "fulfilled") return [];
+        const repo = projectRepos[index].name;
+        return result.value
+          .filter((commit) => isUsefulCommit(commit.commit.message))
+          .map((commit) => {
+            const rawDate = commit.commit.author?.date ?? new Date().toISOString();
+            return {
+              rawDate,
+              sha: commit.sha.slice(0, 7),
+              message: commit.commit.message.split("\n")[0].trim(),
+              date: rawDate.slice(0, 10),
+              displayDate: formatDate(rawDate.slice(0, 10)),
+              repo,
+              url: commit.html_url,
+            };
+          });
+      })
+      .sort((a, b) => b.rawDate.localeCompare(a.rawDate))
       .slice(0, 3)
-      .map((commit) => {
-        const rawDate = commit.commit.author?.date ?? new Date().toISOString();
-        return {
-          sha: commit.sha.slice(0, 7),
-          message: commit.commit.message.split("\n")[0].trim(),
-          date: rawDate.slice(0, 10),
-          displayDate: formatDate(rawDate.slice(0, 10)),
-          repo: "portfolio",
-          url: commit.html_url,
-        };
-      });
+      .map(({ sha, message, date, displayDate, repo, url }) => ({
+        sha,
+        message,
+        date,
+        displayDate,
+        repo,
+        url,
+      }));
 
     const languageNames = Object.keys(languageBytes);
 

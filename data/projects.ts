@@ -72,6 +72,30 @@ export const projects: Project[] = [
     },
     demo: "code-to-snippet",
   },
+  {
+    slug: "taskvas",
+    index: "02",
+    title: "Taskvas",
+    description:
+      "A local task board and Figma-like canvas for AI-assisted UI work. An agent writes tasks and plain HTML/CSS prototypes; you review them live on 127.0.0.1.",
+    detail:
+      "One npm install ships the CLI, board, canvas, and a manual-only @taskvas skill for Codex, Claude Code, OpenCode, Hermes, and Antigravity. Finished projects archive to a verified zip.",
+    stack: ["Node.js", "Vanilla JavaScript", "HTML", "CSS", "npm"],
+    updated: "Dec 2026",
+    license: "MIT",
+    repo: "https://github.com/f-wafa/taskvas",
+    live: "https://www.npmjs.com/package/taskvas",
+    liveLabel: "npm package",
+    caseStudy: "/work/taskvas",
+    image: {
+      src: "/shots/taskvas.webp",
+      alt: "Taskvas canvas with live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project.",
+      width: 1440,
+      height: 900,
+      href: "https://github.com/f-wafa/taskvas",
+      hrefLabel: "Open the Taskvas repository on GitHub",
+    },
+  },
 ];
 
 export const projectCountLabel = `${projects.length} project repositories`;

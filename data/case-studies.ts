@@ -173,6 +173,59 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
   },
+  {
+    slug: "taskvas",
+    kicker: "Case study, local dev tool",
+    title: "Taskvas",
+    summary:
+      "A local task board and prototype canvas for AI-assisted UI work. The agent writes tasks and plain HTML/CSS prototypes; I review them in the browser on 127.0.0.1.",
+    quote: "A prototype is a folder. The review surface is a canvas, not a chat reply.",
+    role: "Design and build",
+    year: "2026",
+    stack: ["Node.js", "Vanilla JavaScript", "HTML", "CSS", "npm"],
+    links: [
+      { label: "Source", href: "https://github.com/f-wafa/taskvas", external: true },
+      { label: "npm", href: "https://www.npmjs.com/package/taskvas", external: true },
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "AI agents can write a web page quickly, but reviewing the result inside a chat log is awkward. The task list, the prototype, and the decision all scroll away. Taskvas keeps those pieces in one hub on the machine: tasks on a board, prototypes as folders, and the canvas layout beside them.",
+      },
+      { type: "h2", text: "One skill, five agents" },
+      {
+        type: "p",
+        text: "The workflow lives in a manual-only @taskvas skill. During a global npm install the CLI asks which agents to set up: Codex, Claude Code, Antigravity, Hermes, or OpenCode. Each one gets the same instructions for driving the CLI, and none of them edit tasks or canvas JSON by hand.",
+      },
+      { type: "h2", text: "The canvas is live pages at real sizes" },
+      {
+        type: "p",
+        text: "Each prototype is a folder with index.html and, when it needs one, mobile.html. The canvas renders it live at Desktop 1440, Tablet 768, and Mobile 390, then lets the same frame be dragged, nudged, zoomed, reloaded, or opened in a tab. Positions are saved back to the hub, so a refresh returns the layout as it was left.",
+      },
+      {
+        type: "list",
+        items: [
+          "Board: Todo, Doing, Done, and Blocked, with priority, tags, and prototype thumbnails.",
+          "Canvas: pan, zoom, drag frames, keyboard nudges, and Interact for a live prototype.",
+          "Archive: a verified zip per finished project, plus download and restore.",
+          "Privacy: the server binds to 127.0.0.1 and prototypes make no external requests.",
+        ],
+      },
+      { type: "h2", text: "What I would change" },
+      {
+        type: "list",
+        items: [
+          "Add a diff view, so a prototype change reads like a review instead of a reload.",
+          "Let two prototypes be compared side by side on the canvas.",
+          "Keep the hub portable enough to move between machines without setup steps.",
+        ],
+      },
+      {
+        type: "quote",
+        text: "The agent does the typing. The human still decides what is done.",
+      },
+    ],
+  },
 ];
 
 export function getCaseStudy(slug: string) {

@@ -23,8 +23,8 @@ const api = await page.request.get(`${BASE}/api/github`);
 const body = await api.json();
 check("offline API returns the snapshot", body.status === "snapshot", body.status);
 check(
-  "offline snapshot keeps 138 contributions",
-  body.stats?.contributions === 138,
+  "offline snapshot keeps 178 contributions",
+  body.stats?.contributions === 178,
   `${body.stats?.contributions}`,
 );
 check(

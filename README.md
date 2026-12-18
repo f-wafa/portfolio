@@ -1,10 +1,13 @@
 ## `🤖 Build with AI Assistance`
+
 <!-- IDK JUST FOR STREAK -->
+
 # Faiz Syaiful Wafa, portfolio
 
 The personal portfolio of Faiz Syaiful Wafa (`f-wafa`), live at
 [f-wafa.vercel.app](https://f-wafa.vercel.app). The page is a five-part index of the work: About,
-Work, Tools, GitHub, and Contact. Light and dark themes share one token set; the hero diagram,
+Work, Tools, GitHub, and Contact. Three public projects — this portfolio, Code to Snippet, and
+Taskvas — have rows and case studies. Light and dark themes share one token set; the hero diagram,
 project screenshots, notes, and CV are the owner's real assets.
 
 ## Stack
@@ -46,6 +49,7 @@ node scripts/capture.mjs
 | `/`                                      | The five numbered sections                      |
 | `/work/portfolio`                        | Case study for this site                        |
 | `/work/code-to-snippet`                  | Case study for the snippet converter            |
+| `/work/taskvas`                          | Case study for the local task and canvas tool   |
 | `/notes`                                 | The build log index                             |
 | `/notes/[slug]`                          | Five real build notes, statically generated     |
 | `/links`                                 | Minimal link-in-bio page for a profile bio      |
@@ -76,7 +80,7 @@ claims.
 
 The contribution parser reads `data-date`, `data-level`, and the matching `<tool-tip>` text. Results
 are cached for one hour. If a request fails, the panel falls back to `data/github-snapshot.ts`, a
-dated snapshot from 11 Dec 2026, and says so in the UI. The fallback also covers a changed
+dated snapshot from 18 Dec 2026, and says so in the UI. The fallback also covers a changed
 contribution markup. On a snapshot, the panel offers a retry button instead of pretending the data
 is live.
 

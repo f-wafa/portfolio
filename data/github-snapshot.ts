@@ -1,9 +1,9 @@
-// Dated snapshot of the public GitHub contribution page, fetched 11 Dec 2026.
+// Dated snapshot of the public GitHub profile, fetched 18 Dec 2026.
 // The API route replaces this with live values when GitHub answers.
 export const githubSnapshot = {
-  fetchedAt: "2026-12-11T00:00:00.000Z",
-  range: { from: "2025-12-07", to: "2026-12-11" },
-  total: 138,
+  fetchedAt: "2026-12-18T07:24:21.699Z",
+  range: { from: "2025-12-14", to: "2026-12-18" },
+  total: 178,
   activeDays: {
     "2026-09-28": [1, 1],
     "2026-10-25": [4, 2],
@@ -23,7 +23,7 @@ export const githubSnapshot = {
     "2026-11-22": [1, 1],
     "2026-11-24": [1, 1],
     "2026-11-25": [1, 1],
-    "2026-11-26": [8, 4],
+    "2026-11-26": [8, 3],
     "2026-11-27": [1, 1],
     "2026-11-28": [1, 1],
     "2026-11-29": [3, 2],
@@ -37,5 +37,12 @@ export const githubSnapshot = {
     "2026-12-07": [1, 1],
     "2026-12-08": [1, 1],
     "2026-12-10": [2, 1],
+    "2026-12-11": [2, 1],
+    "2026-12-13": [7, 3],
+    "2026-12-14": [1, 1],
+    "2026-12-15": [5, 2],
+    "2026-12-16": [11, 4],
+    "2026-12-17": [7, 3],
+    "2026-12-18": [7, 3],
   } as Record<string, [count: number, level: number]>,
 };
