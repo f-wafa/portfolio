@@ -56,7 +56,7 @@ export const projects: Project[] = [
     detail:
       "The hard part is escaping: $, backslashes, and real tab stops have to survive the round trip without breaking jQuery, PHP, or template literals.",
     stack: ["JavaScript", "Clipboard API", "File API", "Zero dependencies"],
-    updated: "Oct 2026",
+    updated: "Dec 2026",
     license: "MIT",
     repo: "https://github.com/f-wafa/code-to-snippet",
     live: "https://f-wafa.github.io/code-to-snippet",
@@ -64,9 +64,9 @@ export const projects: Project[] = [
     caseStudy: "/work/code-to-snippet",
     image: {
       src: "/shots/code-to-snippet.webp",
-      alt: "Code to Snippet turning a JavaScript function into a downloadable VS Code snippet file.",
-      width: 1207,
-      height: 952,
+      alt: "Code to Snippet in its dark Titanium Deck interface, with the headline Plain code in. Snippet out. beside a machined faceplate and a live snippet editor.",
+      width: 1440,
+      height: 888,
       href: "https://f-wafa.github.io/code-to-snippet",
       hrefLabel: "Open Code to Snippet",
     },
