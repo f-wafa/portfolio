@@ -1,6 +1,5 @@
 ## `🤖 Build with AI Assistance`
 
-<!-- IDK JUST FOR STREAK -->
 
 # Faiz Syaiful Wafa, portfolio
 
