@@ -22,8 +22,16 @@ const jetbrains = JetBrains_Mono({
 const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  style: "italic",
+  style: "normal",
   variable: "--font-instrument",
+  display: "swap",
+});
+
+const instrumentItalic = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument-italic",
   display: "swap",
 });
 
@@ -83,7 +91,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#070706" },
   ],
 };
 
@@ -92,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${jetbrains.variable} ${instrument.variable}`}
+      className={`${jakarta.variable} ${jetbrains.variable} ${instrument.variable} ${instrumentItalic.variable}`}
     >
       <body className="bg-paper text-ink antialiased">
         <Preloader />

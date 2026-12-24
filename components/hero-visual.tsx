@@ -15,8 +15,8 @@ type Colors = { ink: string; accent: string };
 function readColors(): Colors {
   const styles = getComputedStyle(document.documentElement);
   return {
-    ink: styles.getPropertyValue("--ink").trim() || "#171512",
-    accent: styles.getPropertyValue("--accent").trim() || "#bc3d18",
+    ink: styles.getPropertyValue("--stage-ink").trim() || "#f2efe8",
+    accent: styles.getPropertyValue("--stage-accent").trim() || "#ff8a64",
   };
 }
 
@@ -25,7 +25,7 @@ export function HeroVisual() {
   const [enabled, setEnabled] = useState(false);
   const [active, setActive] = useState(true);
   const [paused, setPaused] = useState(false);
-  const [colors, setColors] = useState<Colors>({ ink: "#171512", accent: "#bc3d18" });
+  const [colors, setColors] = useState<Colors>({ ink: "#f2efe8", accent: "#ff8a64" });
 
   // The SVG is already complete; the scene loads only where it can run, pause, and be skipped.
   useEffect(() => {
@@ -80,15 +80,29 @@ export function HeroVisual() {
     };
   }, []);
 
+  const statusLabel = enabled ? (paused ? "Motion paused" : "Pointer reactive") : "Static diagram";
+
   return (
-    <div ref={container} className="relative mx-auto w-full">
-      <div className="relative aspect-square">
+    <div
+      ref={container}
+      className="stage-surface hero-stage relative flex w-full flex-col overflow-hidden rounded-stage"
+    >
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-stage-muted">
+        <span>Wire lattice</span>
+        <span>Fig. 01</span>
+      </div>
+
+      <div className="relative aspect-square w-full">
         <div
           role="img"
           aria-label="A low-poly wireframe lattice with a single orbit ring, drawn in the browser."
           className="absolute inset-0"
         >
-          <LatticeSvg className="absolute inset-0 h-full w-full" />
+          <LatticeSvg
+            className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${
+              enabled ? "opacity-0" : "opacity-100"
+            }`}
+          />
           <div
             aria-hidden="true"
             className={`absolute inset-0 transition-opacity duration-700 ${
@@ -96,22 +110,43 @@ export function HeroVisual() {
             }`}
           >
             {enabled ? (
-              <SceneErrorBoundary>
+              <SceneErrorBoundary onError={() => setEnabled(false)}>
                 <HeroScene active={active && !paused} ink={colors.ink} accent={colors.accent} />
               </SceneErrorBoundary>
             ) : null}
           </div>
         </div>
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-3 h-3 w-3 border-l border-t border-stage-line"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-3 h-3 w-3 border-r border-t border-stage-line"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-stage-line"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-stage-line"
+        />
       </div>
 
-      <div className="mt-1 flex min-h-11 items-center justify-center pointer-coarse:hidden">
+      <div className="flex min-h-12 items-center justify-between gap-3 border-t border-stage-line px-4 py-1.5">
+        <span className="font-mono text-[10px] tracking-[0.02em] text-stage-muted">
+          {statusLabel}
+        </span>
+
         {enabled ? (
           <button
             type="button"
             onClick={() => setPaused((value) => !value)}
             aria-label={paused ? "Play hero motion" : "Pause hero motion"}
             aria-pressed={paused}
-            className="press inline-flex min-h-11 items-center gap-2 rounded-sm px-2.5 font-mono text-[11px] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="press -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 font-mono text-[10px] text-stage-ink transition-colors hover:text-stage-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-stage-accent"
           >
             {paused ? (
               <svg
@@ -140,9 +175,11 @@ export function HeroVisual() {
                 <path d="M6 4v8M10 4v8" />
               </svg>
             )}
-            <span aria-hidden="true">{paused ? "Play motion" : "Pause motion"}</span>
+            <span aria-hidden="true">{paused ? "Play" : "Pause"}</span>
           </button>
-        ) : null}
+        ) : (
+          <span aria-hidden="true" className="mr-1 h-1.5 w-1.5 rounded-full bg-stage-accent" />
+        )}
       </div>
     </div>
   );

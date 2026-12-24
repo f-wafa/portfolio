@@ -3,17 +3,30 @@
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-strong: var(--card-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-contrast: var(--accent-contrast);
   --color-selection: var(--selection);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-line: var(--stage-line);
+  --color-stage-accent: var(--stage-accent);
 
   --font-sans: var(--font-jakarta), Arial, sans-serif;
   --font-mono: var(--font-jetbrains), Arial, monospace;
   --font-serif: var(--font-instrument), "Times New Roman", serif;
+  --font-serif-italic: var(--font-instrument-italic), "Times New Roman", serif;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-stage: 16px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -21,13 +34,24 @@
 :root {
   --paper: #f7f5f0;
   --surface: #fdfbf6;
+  --card: #efe9de;
+  --card-strong: #e8e0d2;
   --ink: #171512;
   --muted: #6b675e;
   --line: #d4cec0;
+  --line-strong: #c4bcab;
   --accent: #bc3d18;
   --accent-hover: #9c3112;
   --accent-contrast: #fdfbf6;
   --selection: #efd4c7;
+
+  --stage: #efe9de;
+  --stage-ink: #171512;
+  --stage-muted: #6b675e;
+  --stage-line: rgba(23, 21, 18, 0.14);
+  --stage-accent: #bc3d18;
+  --stage-glow: rgba(188, 61, 24, 0.1);
+  --stage-grid: rgba(23, 21, 18, 0.05);
 
   --chart-1: #bc3d18;
   --chart-2: #7a5c3e;
@@ -41,15 +65,26 @@
 }
 
 .dark {
-  --paper: #0b0b0a;
-  --surface: #141412;
+  --paper: #070706;
+  --surface: #0f0e0d;
+  --card: #141311;
+  --card-strong: #1c1a17;
   --ink: #f2efe8;
   --muted: #a9a49a;
-  --line: #35322c;
+  --line: rgba(242, 239, 232, 0.12);
+  --line-strong: rgba(242, 239, 232, 0.22);
   --accent: #ff7a52;
   --accent-hover: #ff9473;
   --accent-contrast: #0b0b0a;
   --selection: #4a2418;
+
+  --stage: #0d0c0b;
+  --stage-ink: #f5f2ea;
+  --stage-muted: #a09d96;
+  --stage-line: rgba(242, 239, 232, 0.12);
+  --stage-accent: #ff8a64;
+  --stage-glow: rgba(255, 104, 60, 0.26);
+  --stage-grid: rgba(242, 239, 232, 0.04);
 
   --chart-1: #ff7a52;
   --chart-2: #d3a273;
@@ -170,6 +205,80 @@ body::before {
 @media (min-width: 640px) {
   .shell {
     padding-inline: 32px;
+  }
+}
+
+/* Dark inset surface used by the hero lattice stage and the /links "Currently" panel. */
+.stage-surface {
+  position: relative;
+  color: var(--stage-ink);
+  background-color: var(--stage);
+  background-image:
+    radial-gradient(90% 72% at 82% 6%, var(--stage-glow), transparent 62%),
+    linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px;
+  border: 1px solid var(--stage-line);
+}
+
+.hero-stage {
+  isolation: isolate;
+}
+
+/* Navbar: a tight centred index cluster that spreads outward on hover or keyboard focus. */
+.site-nav {
+  padding-block: 4px;
+}
+
+.site-nav-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.0625rem;
+  transition: gap 0.42s var(--ease-out);
+}
+
+.site-nav:hover .site-nav-list,
+.site-nav:focus-within .site-nav-list {
+  gap: 0.5rem;
+}
+
+.site-nav-label {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-0.35rem);
+  transition:
+    max-width 0.42s var(--ease-out),
+    margin-left 0.42s var(--ease-out),
+    opacity 0.24s var(--ease-out),
+    transform 0.42s var(--ease-out);
+}
+
+.site-nav:hover .site-nav-label,
+.site-nav:focus-within .site-nav-label {
+  max-width: 5rem;
+  margin-left: 0.375rem;
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .site-nav-list {
+    gap: 0.5rem;
+  }
+
+  .site-nav-label {
+    max-width: 5rem;
+    margin-left: 0.375rem;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -354,8 +463,8 @@ body::before {
 
 .hero-mask {
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
 .hero-mask > span {

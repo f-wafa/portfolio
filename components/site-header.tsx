@@ -126,16 +126,28 @@ export function SiteHeader() {
         {isLinks ? (
           <Link
             href="/#work"
-            className="absolute left-1/2 top-1/2 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="press absolute left-1/2 top-1/2 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="h-3.5 w-3.5"
+            >
+              <path d="M10 3 5 8l5 5" />
+            </svg>
             Portfolio
           </Link>
         ) : (
           <nav
             aria-label="Primary"
-            className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block"
+            className="site-nav absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block"
           >
-            <ul className="group flex items-center">
+            <ul className="site-nav-list">
               {site.nav.map((item) => {
                 const isActive = isHome && active === item.id;
                 return (
@@ -144,23 +156,17 @@ export function SiteHeader() {
                       href={homeHref(item.id)}
                       aria-current={isActive ? "location" : undefined}
                       aria-label={`${item.index} ${item.label}`}
-                      className={`group/item relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive ? "text-ink" : "text-muted hover:text-ink"
+                      className={`group/item relative inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-2 font-mono text-[10px] tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        isActive ? "text-accent" : "text-muted hover:text-ink"
                       }`}
                     >
-                      <span
-                        className={`font-mono text-[10px] tabular-nums transition-colors ${
-                          isActive ? "text-accent" : "text-muted group-hover:text-ink"
-                        }`}
-                      >
-                        {item.index}
-                      </span>
-                      <span className="ml-1.5 w-[3.5rem] overflow-hidden whitespace-nowrap text-left opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+                      <span className="tabular-nums">{item.index}</span>
+                      <span className="site-nav-label font-sans text-sm font-medium tracking-normal text-ink">
                         {item.label}
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-2 bottom-1 h-px origin-center bg-accent transition-transform duration-300 ${
+                        className={`absolute inset-x-2 bottom-1 h-px origin-left bg-accent transition-transform duration-300 ${
                           isActive ? "scale-x-100" : "scale-x-0 group-hover/item:scale-x-100"
                         }`}
                       />
@@ -182,7 +188,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
             hidden={isLinks}
           >
             <span aria-hidden="true" className="grid w-5 gap-1.5">
@@ -213,7 +219,7 @@ export function SiteHeader() {
               key={item.id}
               href={homeHref(item.id)}
               onClick={closeMenu}
-              className="flex min-h-12 items-center justify-between border-t border-line text-base transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex min-h-12 items-center justify-between border-t border-line px-2 text-base transition-colors hover:bg-card hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
             >
               <span>{item.label}</span>
               <span aria-hidden="true" className="font-mono text-[11px] text-muted">

@@ -7,7 +7,7 @@ export function LatticeSvg({ className = "" }: { className?: string }) {
       className={className}
       role="presentation"
     >
-      <g className="text-ink">
+      <g className="text-stage-ink">
         <ellipse
           cx="240"
           cy="240"
@@ -59,7 +59,7 @@ export function LatticeSvg({ className = "" }: { className?: string }) {
         <polygon
           points="240,240 240,310 180,275"
           fill="currentColor"
-          className="text-accent"
+          className="text-stage-accent"
           opacity="0.22"
         />
         <g fill="currentColor" opacity="0.55">
@@ -72,7 +72,7 @@ export function LatticeSvg({ className = "" }: { className?: string }) {
           <circle cx="166" cy="98" r="1.5" />
         </g>
       </g>
-      <g className="text-accent">
+      <g className="text-stage-accent">
         <path
           d="M240 62A178 178 0 0 1 394 151"
           fill="none"

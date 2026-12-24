@@ -2,8 +2,14 @@ import { ProjectRow } from "@/components/project-row";
 import { SectionHeading } from "@/components/section-heading";
 import { projects, projectCountLabel } from "@/data/projects";
 import { site } from "@/data/site";
+import { getGitHubData } from "@/lib/github";
 
-export function Work() {
+export async function Work() {
+  const { stats } = await getGitHubData();
+  const moreRepos = Math.max(0, stats.repos - projects.length);
+  const reposLabel =
+    moreRepos > 0 ? `See ${moreRepos} more on GitHub` : "All repositories on GitHub";
+
   return (
     <section id="work" aria-labelledby="work-title" className="border-t border-line">
       <div className="shell py-20 sm:py-28">
@@ -20,9 +26,9 @@ export function Work() {
             href="https://github.com/f-wafa?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
-            className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="arrow-shift arrow-shift-diagonal inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            All repositories on GitHub
+            {reposLabel}
             <svg
               viewBox="0 0 16 16"
               fill="none"
