@@ -32,6 +32,12 @@ const taskvasCase: ToolEntry = {
   kind: "Case study",
 };
 
+const recallCase: ToolEntry = {
+  title: "Recall",
+  href: "/work/recall",
+  kind: "Case study",
+};
+
 const notes = {
   snippet: {
     title: "The three characters that break a snippet",
@@ -72,13 +78,13 @@ export const toolGroups: ToolGroup[] = [
   {
     title: "Languages and frontend",
     tools: [
-      { name: "JavaScript", entries: [snippetCase, notes.snippet, taskvasCase] },
+      { name: "JavaScript", entries: [snippetCase, notes.snippet, taskvasCase, recallCase] },
       { name: "TypeScript", entries: portfolioNotes },
       { name: "React", entries: portfolioNotes },
       { name: "Next.js", entries: portfolioNotes },
       { name: "Tailwind CSS", entries: portfolioNotes },
-      { name: "HTML", entries: [snippetCase, notes.snippet, taskvasCase] },
-      { name: "CSS", entries: [portfolioCase, snippetCase, notes.theme, taskvasCase] },
+      { name: "HTML", entries: [snippetCase, notes.snippet, taskvasCase, recallCase] },
+      { name: "CSS", entries: [portfolioCase, snippetCase, notes.theme, taskvasCase, recallCase] },
       { name: "Markdown", entries: [] },
     ],
   },
@@ -101,7 +107,7 @@ export const toolGroups: ToolGroup[] = [
       { name: "Figma", entries: [] },
       { name: "Canva", entries: [] },
       { name: "Vercel", entries: [] },
-      { name: "GitHub Pages", entries: [] },
+      { name: "GitHub Pages", entries: [recallCase] },
     ],
   },
 ];

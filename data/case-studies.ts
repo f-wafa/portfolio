@@ -226,6 +226,55 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
   },
+  {
+    slug: "recall",
+    kicker: "Case study, offline study tool",
+    title: "Recall",
+    summary:
+      "A static study tool that turns teacher spreadsheets, handouts, slides, and PDFs into one checkable study list. Every file is parsed on the device, with an Indonesian interface from the first screen.",
+    quote: "The file never leaves the tab, and the list still has to be worth studying.",
+    role: "Design and build",
+    year: "2026",
+    stack: ["HTML", "CSS", "JavaScript", "SheetJS", "PDF.js"],
+    links: [
+      { label: "Live", href: "https://f-wafa.github.io/recall/", external: true },
+      { label: "Source", href: "https://github.com/f-wafa/recall", external: true },
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "Exam material arrives in whatever format a teacher happened to use: an .xlsx kisi-kisi, a .docx handout, a .pptx deck, a .pdf module. Recall reads all four and normalizes them into one item model with materi, deskripsi, level, bentuk, nomor, sumber, and status, then walks through four steps: Berkas, Petakan, Belajar, and Kuis.",
+      },
+      { type: "h2", text: "Four formats, one checklist" },
+      {
+        type: "p",
+        text: "Each parser follows its own rules. Spreadsheets read every sheet, guess the header row and column meanings, and let the reader remap them with a live preview. Documents turn headings and paragraphs into selectable blocks, slides use text lines and slide titles, and PDFs read numbered lines. A scanned PDF with no text layer is reported as unsupported instead of pretending to understand it.",
+      },
+      { type: "h2", text: "Nothing is uploaded" },
+      {
+        type: "p",
+        text: "Recall is plain HTML, CSS, and ES modules with no build step. SheetJS, JSZip, and PDF.js are vendored, and the fonts ship with the repository, so there is no backend, account, upload, OCR, or AI call. Progress is stored in localStorage under an FNV-1a hash of the file name and size, with a restore notice and a clear warning when storage is blocked or full. Study lists export as Markdown or JSON, or print as a dedicated A4 sheet.",
+      },
+      {
+        type: "list",
+        items: [
+          "Berkas: mixed-format batch import, 25 MB per file, one failed file never stops the rest.",
+          "Petakan: sheet switcher, header row shift, column mapping, and topic assignment.",
+          "Belajar: topic groups, search, level and source filters, progress, and a reset with confirmation.",
+          "Kuis: cards reveal the description only after an answer, with Sudah paham and Ulangi nanti choices.",
+        ],
+      },
+      { type: "h2", text: "Indonesian first" },
+      {
+        type: "p",
+        text: "This is the first website I wrote in Indonesian first rather than translating an English draft afterwards. Labels, error messages, empty states, the quiz, and the how-it-works page share one voice, and the layout is checked against WCAG AA contrast in both light and dark themes. The interface stays out of the reader's way: warm paper tones, one accent red for action, and a checklist that looks like something worth finishing.",
+      },
+      {
+        type: "quote",
+        text: "A checklist is only useful if it leaves you with fewer things to carry, not one more place to look.",
+      },
+    ],
+  },
 ];
 
 export function getCaseStudy(slug: string) {

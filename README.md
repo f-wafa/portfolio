@@ -4,8 +4,8 @@
 
 The personal portfolio of Faiz Syaiful Wafa (`f-wafa`), live at
 [f-wafa.vercel.app](https://f-wafa.vercel.app). The page is a five-part index of the work: About,
-Work, Tools, GitHub, and Contact. Three public projects — this portfolio, Code to Snippet, and
-Taskvas — have rows and case studies. Light and dark themes share one token set; the hero diagram,
+Work, Tools, GitHub, and Contact. Four public projects — this portfolio, Code to Snippet,
+Taskvas, and Recall — have rows and case studies. Light and dark themes share one token set; the hero diagram,
 project screenshots, notes, and CV are the owner's real assets.
 
 ## Stack
@@ -48,6 +48,7 @@ node scripts/capture.mjs
 | `/work/portfolio`                        | Case study for this site                        |
 | `/work/code-to-snippet`                  | Case study for the snippet converter            |
 | `/work/taskvas`                          | Case study for the local task and canvas tool   |
+| `/work/recall`                           | Case study for the offline study checklist      |
 | `/notes`                                 | The build log index                             |
 | `/notes/[slug]`                          | Five real build notes, statically generated     |
 | `/links`                                 | Minimal link-in-bio page for a profile bio      |

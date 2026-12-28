@@ -96,6 +96,30 @@ export const projects: Project[] = [
       hrefLabel: "Open the Taskvas repository on GitHub",
     },
   },
+  {
+    slug: "recall",
+    index: "03",
+    title: "Recall",
+    description:
+      "A static study tool that turns teacher spreadsheets, handouts, slides, and PDFs into one checkable study list. Every file is parsed in the browser, with an Indonesian interface from the first screen.",
+    detail:
+      "SheetJS, JSZip, and PDF.js are vendored, so the app has no build step, server, account, upload, OCR, or AI call. Progress is saved in localStorage per file pair, and the checklist exports as Markdown, JSON, or an A4 print sheet.",
+    stack: ["JavaScript", "ES Modules", "PDF.js", "SheetJS", "localStorage"],
+    updated: "Dec 2026",
+    license: "MIT",
+    repo: "https://github.com/f-wafa/recall",
+    live: "https://f-wafa.github.io/recall/",
+    liveLabel: "Live tool",
+    caseStudy: "/work/recall",
+    image: {
+      src: "/shots/recall.webp",
+      alt: "Recall home page in Indonesian with the headline Dari tumpukan berkas ke satu checklist belajar, a sample Biologi checklist board, and a Bahasa Indonesia tag.",
+      width: 1440,
+      height: 900,
+      href: "https://f-wafa.github.io/recall/",
+      hrefLabel: "Open Recall",
+    },
+  },
 ];
 
 export const projectCountLabel = `${projects.length} project repositories`;
