@@ -157,8 +157,9 @@ No drop shadows anywhere.
 
 - Signature: pointer-reactive lattice (WebGL when allowed, static SVG otherwise).
 - Supporting: navbar spread from centre; masked headline + staggered hero arrival.
-- Quiet states: `press` scale, arrow shifts, row and button color transitions (`0.2–0.3s var(--ease-out)`).
-- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the nav spread applies instantly instead of animating.
+- Quiet states: `press` scale, arrow shifts, row and button color transitions (`0.2-0.3s var(--ease-out)`).
+- Scrolling: Lenis inertial wheel/trackpad glide (`lerp 0.075`) on fine pointers; touch stays native. Same-page hash anchors glide over `1.05s` with the sticky header offset, or jump instantly when `scroll-behavior: auto`. Nested scroll boxes keep their own scroll.
+- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the nav spread applies instantly instead of animating; Lenis is not created.
 - No parallax scrolling, no custom cursor, no horizontal pinning, no route wipes, no text scramble.
 
 ## Do's and Don'ts
@@ -186,6 +187,7 @@ No drop shadows anywhere.
 | `app/globals.css`                     | Tokens (light/dark/stage), Tailwind mapping, `.stage-surface`, `.site-nav-*`, motion utilities |
 | `app/layout.tsx`                      | Font loading (Instrument Serif roman + italic, Jakarta, JetBrains Mono), theme colour          |
 | `components/site-header.tsx`          | Three-zone header, centered spreading nav, mobile drawer, progress bar                         |
+| `components/smooth-scroll.tsx`        | Inertial wheel glide, hash-anchor easing, route-change scroll reset                            |
 | `components/hero.tsx`                 | Split hero, CTAs, Now strip                                                                    |
 | `components/hero-visual.tsx`          | Stage chrome, capability gates, crossfade between canvas and SVG, pause control                |
 | `components/lattice-svg.tsx`          | Static fallback diagram using stage tokens                                                     |

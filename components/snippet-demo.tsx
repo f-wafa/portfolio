@@ -221,6 +221,7 @@ export function SnippetDemo() {
             role="region"
             aria-labelledby="snippet-output-label"
             tabIndex={0}
+            data-lenis-prevent
             className="mt-2 max-h-52 overflow-auto rounded-sm border border-line bg-paper px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <pre className="font-mono text-[12px] leading-[1.65] text-ink sm:text-[13px]">

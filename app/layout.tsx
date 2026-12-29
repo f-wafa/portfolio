@@ -4,7 +4,9 @@ import Script from "next/script";
 import { Preloader } from "@/components/preloader";
 import { RouteFooter } from "@/components/route-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { personJsonLd, site } from "@/data/site";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -104,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="bg-paper text-ink antialiased">
         <Preloader />
+        <SmoothScroll />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
