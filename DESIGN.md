@@ -137,6 +137,21 @@ No drop shadows anywhere.
 - Lattice drawing: SVG fallback renders with `--stage-ink` / `--stage-accent` (ink on cream in light, light lines on black in dark) and crossfades out over 700ms once the R3F canvas is ready. The R3F scene reads the same tokens and resyncs when the theme class changes. If the scene throws, `SceneErrorBoundary` reports back so the SVG fades in again and the footer returns to `Static diagram`. Existing capability gates stay: fine pointer, WebGL, no reduced-motion, no save-data, loaded after 900ms; off-screen and hidden tabs pause rendering.
 - Entrance choreography: stage `0ms` → meta `40ms` → headline `90ms` → subtitle `170ms` → actions `240ms`; `0.64s var(--ease-out)`.
 
+### Project previews (`components/project-shot.tsx`, `data/projects.ts`)
+
+- Each project owns a typed `preview`: web projects carry `kind: "themes"` with separate `light` and `dark` screenshots in `public/shots/`; the npm project (Taskvas) carries `kind: "gallery"` with the canvas as primary and the board as the alternate screenshot.
+- At rest, a web preview always matches the portfolio theme via `.dark` CSS rules, so flipping the site theme flips every preview with no hydration flash. The alternate theme sits on top as a clipped layer.
+- On pointer enter, the alternate view is revealed with `clip-path: circle(radius at x y)` growing from the exact pointer position (`--shot-x`, `--shot-y`, `--shot-r`); on leave it collapses toward the exit point (`0.66s var(--ease-out)`). Keyboard focus reveals from the centre and blur restores the base view. Taskvas follows the same reveal but swaps canvas for board, independent of theme.
+- Alternate states start loading about one screen before a card arrives on fine pointers, so the first hover never waits on the network. Touch and keyboard users keep the matching base theme; no hover is required to read a card.
+- The browser-chrome strip, halftone `.shot-veil`, hairline border, and 600ms scale on hover stay as before. The veil fades on hover/focus so the revealed screenshot reads cleanly.
+
+### Orbit cursor (`components/orbit-trail.tsx`)
+
+- On fine pointers the native cursor is replaced by a canvas-drawn cursor: a paper-filled circle with a hairline ink rim and an accent nucleus, sitting on the real pointer position with no lag. The layer is fixed above everything including the preloader (`z-index: 120`), `pointer-events: none`, runs only for `(hover: hover) and (pointer: fine)`, and is skipped entirely for `prefers-reduced-motion: reduce`.
+- Hiding the native cursor is opt-in via the `orbit-cursor-active` class on `<html>`, which the component adds only while its canvas is actually running. Touch, reduced motion, or a canvas failure leaves the normal cursor untouched. Text fields (`input`, `textarea`, `select`, `[contenteditable]`) keep the native I-beam and hide the custom cursor so typing and selection still read correctly.
+- Reads `--paper`, `--ink`, and `--accent` from the theme and re-reads them when `.dark` changes. One hairline elliptical orbit with a single accent satellite chases the pointer and passes behind the circle, while the ellipse precesses slowly and the satellite keeps circling even when the pointer rests. Over a `.project-shot` the circle and orbit open wider and the ring crossfades from ink to accent (brighter line, faster satellite) so the cursor stays legible over the opposite-theme screenshot while the next view is revealed. Links and buttons grow the circle slightly; pressing shrinks it.
+- Fades in on pointer entry and fades out when the pointer leaves the window, the window blurs, the page is hidden, or the component unmounts; the animation loop stops once the fade reaches zero.
+
 ### Buttons & links
 
 - Primary: rust fill, `--accent-contrast` text, `min-h-12`, `rounded-control`, `press` scale on active, hover `--accent-hover`. One per viewport.
@@ -155,12 +170,12 @@ No drop shadows anywhere.
 
 ## Motion
 
-- Signature: pointer-reactive lattice (WebGL when allowed, static SVG otherwise).
+- Signature: pointer-reactive lattice (WebGL when allowed, static SVG otherwise), the orbit cursor (circle planet + orbiting satellite on fine pointers), and the directional theme/screenshot reveal on project previews.
 - Supporting: navbar spread from centre; masked headline + staggered hero arrival.
-- Quiet states: `press` scale, arrow shifts, row and button color transitions (`0.2-0.3s var(--ease-out)`).
+- Quiet states: `press` scale, arrow shifts, row and button color transitions (`0.2-0.3s var(--ease-out)`), preview reveal `0.66s var(--ease-out)`.
 - Scrolling: Lenis inertial wheel/trackpad glide (`lerp 0.075`) on fine pointers; touch stays native. Same-page hash anchors glide over `1.05s` with the sticky header offset, or jump instantly when `scroll-behavior: auto`. Nested scroll boxes keep their own scroll.
-- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the nav spread applies instantly instead of animating; Lenis is not created.
-- No parallax scrolling, no custom cursor, no horizontal pinning, no route wipes, no text scramble.
+- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the orbit cursor is not started and the native cursor stays; the nav spread applies instantly instead of animating; Lenis is not created; previews still switch state on hover/focus but without the circular sweep.
+- No parallax scrolling, no horizontal pinning, no route wipes, no text scramble. The custom cursor only exists on fine pointers and never replaces the I-beam inside text fields.
 
 ## Do's and Don'ts
 
@@ -178,7 +193,7 @@ No drop shadows anywhere.
 - Don't bold serif display, add a fourth surface family, or scatter rust fills across the page.
 - Don't make two solid accent surfaces visible in one viewport.
 - Don't let the lattice become decorative wallpaper behind text; it lives inside its stage.
-- Don't add hover effects beyond the encoded ones (nav spread, row fill, arrow shift, press states).
+- Don't add hover effects beyond the encoded ones (nav spread, row fill, arrow shift, press states, directional preview reveal, orbit expand on previews).
 
 ## Implementation map
 
@@ -193,4 +208,6 @@ No drop shadows anywhere.
 | `components/lattice-svg.tsx`          | Static fallback diagram using stage tokens                                                     |
 | `components/hero-scene.tsx`           | R3F orbit/pointer lean reading stage tokens                                                    |
 | `components/scene-error-boundary.tsx` | Reports a scene failure so the SVG fallback returns                                            |
+| `components/project-shot.tsx`         | Themed/gallery preview layers, directional clip-path reveal, alternate-state preload           |
+| `components/orbit-trail.tsx`          | Fine-pointer circle cursor + orbit, native cursor toggle, interactive/preview growth           |
 | `app/links/page.tsx`                  | Link hub stack, groups, Currently panel, footer                                                |

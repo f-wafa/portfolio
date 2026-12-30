@@ -500,15 +500,84 @@ body::before {
   }
 }
 
+.orbit-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.orbit-cursor-active,
+  html.orbit-cursor-active * {
+    cursor: none !important;
+  }
+
+  /* Keep the native I-beam in fields so text selection and typing still read correctly. */
+  html.orbit-cursor-active :is(input, textarea, select, [contenteditable="true"]) {
+    cursor: auto !important;
+  }
+}
+
 .project-shot {
   position: relative;
   overflow: hidden;
 }
 
-.shot-print {
-  transition:
-    transform 0.6s var(--ease-out),
-    filter 0.4s var(--ease-out);
+.shot-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.shot-base-primary,
+.shot-base-light,
+.shot-flip-dark,
+.shot-flip-gallery {
+  display: block;
+}
+
+.shot-base-dark,
+.shot-flip-light {
+  display: none;
+}
+
+.dark .shot-base-light,
+.dark .shot-flip-dark {
+  display: none;
+}
+
+.dark .shot-base-dark,
+.dark .shot-flip-light {
+  display: block;
+}
+
+@media (hover: none) {
+  .shot-flip {
+    display: none !important;
+  }
+}
+
+.shot-flip {
+  pointer-events: none;
+  clip-path: circle(0px at var(--shot-x, 50%) var(--shot-y, 50%));
+  transition: clip-path 0.66s var(--ease-out);
+  will-change: clip-path;
+}
+
+.project-shot[data-preview-active="true"] .shot-flip {
+  clip-path: circle(var(--shot-r, 160%) at var(--shot-x, 50%) var(--shot-y, 50%));
+}
+
+.project-shot:hover .shot-layer,
+.project-shot:focus-visible .shot-layer {
+  transform: scale(1.015);
 }
 
 .shot-veil {
@@ -519,17 +588,13 @@ body::before {
   background-size: 5px 5px;
   color: var(--ink);
   mix-blend-mode: multiply;
+  pointer-events: none;
   transition: opacity 0.4s var(--ease-out);
 }
 
 .dark .shot-veil {
   mix-blend-mode: screen;
   opacity: 0.16;
-}
-
-.project-shot:hover .shot-print,
-.project-shot:focus-visible .shot-print {
-  transform: scale(1.015);
 }
 
 .project-shot:hover .shot-veil,
@@ -604,6 +669,7 @@ body::before {
 
 @media print {
   body::before,
+  .orbit-trail,
   .no-print {
     display: none !important;
   }

@@ -1,3 +1,26 @@
+export type ProjectPreviewImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+export type ProjectPreview =
+  | {
+      kind: "themes";
+      href: string;
+      hrefLabel: string;
+      light: ProjectPreviewImage;
+      dark: ProjectPreviewImage;
+    }
+  | {
+      kind: "gallery";
+      href: string;
+      hrefLabel: string;
+      primary: ProjectPreviewImage;
+      alternate: ProjectPreviewImage;
+    };
+
 export type Project = {
   slug: string;
   index: string;
@@ -11,14 +34,7 @@ export type Project = {
   live: string;
   liveLabel: string;
   caseStudy: string;
-  image: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-    href: string;
-    hrefLabel: string;
-  };
+  preview: ProjectPreview;
   demo?: "code-to-snippet";
 };
 
@@ -38,13 +54,22 @@ export const projects: Project[] = [
     live: "#top",
     liveLabel: "This page",
     caseStudy: "/work/portfolio",
-    image: {
-      src: "/shots/portfolio.webp",
-      alt: "The light-theme home page of this portfolio: the headline I build web things by feel beside a drafting-grid stage panel holding the wireframe lattice, with the Now strip below.",
-      width: 1440,
-      height: 900,
+    preview: {
+      kind: "themes",
       href: "https://github.com/f-wafa/portfolio",
       hrefLabel: "Open the portfolio repository on GitHub",
+      light: {
+        src: "/shots/portfolio-light.webp",
+        alt: "The light-theme home page of this portfolio: the headline I build web things by feel beside a drafting-grid stage panel holding the wireframe lattice, with the Now strip below.",
+        width: 1440,
+        height: 900,
+      },
+      dark: {
+        src: "/shots/portfolio-dark.webp",
+        alt: "The dark-theme home page of this portfolio: the headline I build web things by feel beside a dark drafting-grid stage panel holding the glowing wireframe lattice, with the Now strip below.",
+        width: 1440,
+        height: 900,
+      },
     },
   },
   {
@@ -62,13 +87,22 @@ export const projects: Project[] = [
     live: "https://f-wafa.github.io/code-to-snippet",
     liveLabel: "Live tool",
     caseStudy: "/work/code-to-snippet",
-    image: {
-      src: "/shots/code-to-snippet.webp",
-      alt: "Code to Snippet in its dark Titanium Deck interface, with the headline Plain code in. Snippet out. beside a machined faceplate and a live snippet editor.",
-      width: 1440,
-      height: 888,
+    preview: {
+      kind: "themes",
       href: "https://f-wafa.github.io/code-to-snippet",
       hrefLabel: "Open Code to Snippet",
+      light: {
+        src: "/shots/code-to-snippet-light.webp",
+        alt: "Code to Snippet in its light theme: the headline Plain code in. Snippet out. beside a unit specification panel, with the snippet details form and format selector below.",
+        width: 1440,
+        height: 900,
+      },
+      dark: {
+        src: "/shots/code-to-snippet-dark.webp",
+        alt: "Code to Snippet in its dark Titanium Deck theme: the headline Plain code in. Snippet out. beside a unit specification panel, with the snippet details form and format selector below.",
+        width: 1440,
+        height: 900,
+      },
     },
     demo: "code-to-snippet",
   },
@@ -87,13 +121,22 @@ export const projects: Project[] = [
     live: "https://www.npmjs.com/package/taskvas",
     liveLabel: "npm package",
     caseStudy: "/work/taskvas",
-    image: {
-      src: "/shots/taskvas.webp",
-      alt: "Taskvas canvas with live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project.",
-      width: 1440,
-      height: 900,
+    preview: {
+      kind: "gallery",
       href: "https://github.com/f-wafa/taskvas",
       hrefLabel: "Open the Taskvas repository on GitHub",
+      primary: {
+        src: "/shots/taskvas-canvas.webp",
+        alt: "Taskvas canvas with live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project.",
+        width: 1440,
+        height: 900,
+      },
+      alternate: {
+        src: "/shots/taskvas-board.webp",
+        alt: "Taskvas board for the Mira Ceramics demo project: To do, Doing, Done, and Blocked columns with task cards and prototype thumbnails.",
+        width: 1440,
+        height: 900,
+      },
     },
   },
   {
@@ -111,13 +154,22 @@ export const projects: Project[] = [
     live: "https://f-wafa.github.io/recall/",
     liveLabel: "Live tool",
     caseStudy: "/work/recall",
-    image: {
-      src: "/shots/recall.webp",
-      alt: "Recall home page in Indonesian with the headline Dari tumpukan berkas ke satu checklist belajar, a sample Biologi checklist board, and a Bahasa Indonesia tag.",
-      width: 1440,
-      height: 900,
+    preview: {
+      kind: "themes",
       href: "https://f-wafa.github.io/recall/",
       hrefLabel: "Open Recall",
+      light: {
+        src: "/shots/recall-light.webp",
+        alt: "Recall home page in Indonesian, light theme: the headline Dari tumpukan berkas ke satu checklist belajar beside a light checklist board, with a Bahasa Indonesia tag.",
+        width: 1440,
+        height: 900,
+      },
+      dark: {
+        src: "/shots/recall-dark.webp",
+        alt: "Recall home page in Indonesian, dark theme: the headline Dari tumpukan berkas ke satu checklist belajar beside a dark checklist board, with a Bahasa Indonesia tag.",
+        width: 1440,
+        height: 900,
+      },
     },
   },
 ];

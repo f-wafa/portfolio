@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ProjectShot } from "@/components/project-shot";
 import { SnippetDemo } from "@/components/snippet-demo";
 import type { Project } from "@/data/projects";
 
@@ -7,10 +7,6 @@ type ProjectRowProps = {
   project: Project;
   flipped: boolean;
 };
-
-function displayHref(href: string) {
-  return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
-}
 
 export function ProjectRow({ project, flipped }: ProjectRowProps) {
   const liveIsExternal = project.live.startsWith("http");
@@ -175,44 +171,7 @@ export function ProjectRow({ project, flipped }: ProjectRowProps) {
         </div>
 
         <div className={`order-2 min-w-0 ${mediaColumn} lg:row-start-1`}>
-          <a
-            href={project.image.href}
-            target={project.image.href.startsWith("http") ? "_blank" : undefined}
-            rel={project.image.href.startsWith("http") ? "noopener noreferrer" : undefined}
-            aria-label={project.image.hrefLabel}
-            className="project-shot block overflow-hidden rounded-sm border border-line bg-surface transition-colors hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <span className="flex h-9 items-center justify-between gap-3 border-b border-line px-4">
-              <span className="truncate font-mono text-[11px] text-muted">
-                {displayHref(project.image.href)}
-              </span>
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-muted"
-              >
-                <path d="M5 11 11 5" />
-                <path d="M6 5h5v5" />
-              </svg>
-            </span>
-            <span className="relative block bg-paper">
-              <Image
-                src={project.image.src}
-                alt={project.image.alt}
-                width={project.image.width}
-                height={project.image.height}
-                sizes="(min-width: 1024px) 58vw, calc(100vw - 2.5rem)"
-                quality={90}
-                className="shot-print block aspect-[4/3] w-full object-cover object-center lg:aspect-[16/10]"
-              />
-              <span aria-hidden="true" className="shot-veil" />
-            </span>
-          </a>
+          <ProjectShot preview={project.preview} />
 
           {project.demo === "code-to-snippet" ? <SnippetDemo /> : null}
         </div>

@@ -236,6 +236,78 @@ async function overflowAt(page, width) {
     await page.evaluate(() => !document.documentElement.classList.contains("dark")),
   );
 
+  // Project previews + orbit trail
+  const previews = page.locator(".project-shot");
+  check(
+    "project previews expose themed and gallery states",
+    (await previews.count()) === 4 &&
+      (await page.locator('.project-shot[data-preview-kind="themes"]').count()) === 3 &&
+      (await page.locator('.project-shot[data-preview-kind="gallery"]').count()) === 1,
+  );
+  const firstShot = previews.first();
+  await firstShot.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  const shotBox = await firstShot.locator("span.relative.block").boundingBox();
+  await page.mouse.move(shotBox.x + 48, shotBox.y + 60);
+  await page.waitForTimeout(850);
+  const hoveredPreview = await firstShot.evaluate((anchor) => {
+    const layers = [...anchor.querySelectorAll("img.shot-layer")];
+    const flip = layers.find(
+      (img) =>
+        getComputedStyle(img).display === "block" &&
+        getComputedStyle(img).clipPath.startsWith("circle("),
+    );
+    return {
+      active: anchor.getAttribute("data-preview-active"),
+      flipSrc: flip ? new URL(flip.currentSrc || flip.src).searchParams.get("url") : "",
+      clip: flip ? getComputedStyle(flip).clipPath : "",
+      x: Number.parseFloat(anchor.style.getPropertyValue("--shot-x")),
+      y: Number.parseFloat(anchor.style.getPropertyValue("--shot-y")),
+    };
+  });
+  check(
+    "hovering a web preview reveals the opposite theme from the pointer",
+    hoveredPreview.active === "true" &&
+      hoveredPreview.flipSrc === "/shots/portfolio-dark.webp" &&
+      Math.abs(hoveredPreview.x - 48) < 1.5 &&
+      Math.abs(hoveredPreview.y - 60) < 1.5 &&
+      /circle\((5\d\d|6\d\d|7\d\d)(\.\d+)?px/.test(hoveredPreview.clip),
+    JSON.stringify(hoveredPreview),
+  );
+  await page.screenshot({ path: ".evidence/preview-hover-light.png", fullPage: false });
+  await page.mouse.move(24, 300);
+  await page.waitForTimeout(800);
+  const resetPreview = await firstShot.getAttribute("data-preview-active");
+  check("leaving a preview restores its base state", resetPreview === "false", resetPreview);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(350);
+  await page.mouse.move(320, 520);
+  for (let step = 1; step <= 8; step += 1) {
+    await page.mouse.move(320 + step * 32, 500 - step * 12);
+    await page.waitForTimeout(14);
+  }
+  const trailInk = await page.evaluate(() => {
+    const canvas = document.querySelector("canvas.orbit-trail");
+    if (!canvas) return -1;
+    const ctx = canvas.getContext("2d");
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) count += 1;
+    return count;
+  });
+  check("orbit cursor trail paints on pointer move", trailInk > 50, `${trailInk} pixels`);
+  const cursorMode = await page.evaluate(() => ({
+    active: document.documentElement.classList.contains("orbit-cursor-active"),
+    body: getComputedStyle(document.body).cursor,
+    field: getComputedStyle(document.querySelector("#tool-search")).cursor,
+  }));
+  check(
+    "fine pointer swaps in the custom cursor but keeps the I-beam in text fields",
+    cursorMode.active && cursorMode.body === "none" && cursorMode.field !== "none",
+    JSON.stringify(cursorMode),
+  );
+
   // Tools search
   const search = page.locator("#tool-search");
   await search.fill("react");

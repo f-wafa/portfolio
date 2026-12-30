@@ -1,4 +1,0 @@
-{
-  "prompt": "Portfolio preview card for Recall (recall), an Indonesian-language offline study checklist web app, with a \"Bahasa Indonesia\" pill tag marking it as the first Indonesian-language site. Source: live screenshot of the Recall home page at 1440x900 captured in headless Microsoft Edge (Playwright) from the static site (http://127.0.0.1:4173/), light theme, empty state. The page uses the vendored Inter Tight and Inter fonts, warm off-white #fefdfc ground, and peach #fff6f0 dotted board with a white checklist sheet. Screenshot then composited in headless Edge with a bottom-right pill overlay: white pill, soft warm shadow and #ffb399 lip, coral dot, Inter 600 21px label \"Bahasa Indonesia\". Exported to WebP quality 84 at 1440x900 via sharp.\r\n",
-  "createdAt": "2026-12-28T02:34:20.918Z"
-}
