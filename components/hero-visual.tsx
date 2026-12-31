@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import type { HeroPointer } from "@/components/hero-scene";
 import { LatticeSvg } from "@/components/lattice-svg";
 import { SceneErrorBoundary } from "@/components/scene-error-boundary";
 
@@ -22,10 +23,40 @@ function readColors(): Colors {
 
 export function HeroVisual() {
   const container = useRef<HTMLDivElement>(null);
+  const pointer = useRef<HeroPointer>({ x: 0, y: 0, active: false });
+  const [spotlight, setSpotlight] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [active, setActive] = useState(true);
   const [paused, setPaused] = useState(false);
   const [colors, setColors] = useState<Colors>({ ink: "#f2efe8", accent: "#ff8a64" });
+
+  // The spotlight layer and the lattice lean both read the pointer across the whole card,
+  // including the header and footer, not just the WebGL canvas.
+  function trackPointer(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch") return;
+    const node = container.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    node.style.setProperty("--spot-x", `${Math.round(x)}px`);
+    node.style.setProperty("--spot-y", `${Math.round(y)}px`);
+    pointer.current.x = (x / rect.width) * 2 - 1;
+    pointer.current.y = -((y / rect.height) * 2 - 1);
+    pointer.current.active = true;
+  }
+
+  function handlePointerEnter(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch") return;
+    trackPointer(event);
+    setSpotlight(true);
+  }
+
+  function handlePointerLeave() {
+    pointer.current.active = false;
+    setSpotlight(false);
+  }
 
   // The SVG is already complete; the scene loads only where it can run, pause, and be skipped.
   useEffect(() => {
@@ -85,6 +116,10 @@ export function HeroVisual() {
   return (
     <div
       ref={container}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={trackPointer}
+      onPointerLeave={handlePointerLeave}
+      data-spotlight={spotlight ? "true" : "false"}
       className="stage-surface hero-stage relative flex w-full flex-col overflow-hidden rounded-stage"
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-stage-muted">
@@ -111,7 +146,12 @@ export function HeroVisual() {
           >
             {enabled ? (
               <SceneErrorBoundary onError={() => setEnabled(false)}>
-                <HeroScene active={active && !paused} ink={colors.ink} accent={colors.accent} />
+                <HeroScene
+                  active={active && !paused}
+                  ink={colors.ink}
+                  accent={colors.accent}
+                  pointer={pointer}
+                />
               </SceneErrorBoundary>
             ) : null}
           </div>

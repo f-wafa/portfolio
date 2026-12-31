@@ -4,10 +4,17 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
+export type HeroPointer = {
+  x: number;
+  y: number;
+  active: boolean;
+};
+
 type HeroSceneProps = {
   active: boolean;
   ink: string;
   accent: string;
+  pointer: { readonly current: HeroPointer };
 };
 
 function hexagon(radius: number, z: number) {
@@ -17,7 +24,15 @@ function hexagon(radius: number, z: number) {
   });
 }
 
-function Lattice({ ink, accent }: { ink: string; accent: string }) {
+function Lattice({
+  ink,
+  accent,
+  pointer,
+}: {
+  ink: string;
+  accent: string;
+  pointer: { readonly current: HeroPointer };
+}) {
   const group = useRef<THREE.Group>(null);
   const orbit = useRef<THREE.Group>(null);
 
@@ -61,18 +76,22 @@ function Lattice({ ink, accent }: { ink: string; accent: string }) {
   }, []);
 
   // A slow orbit and a small pointer lean keep the diagram alive without competing with the headline.
-  useFrame((state, delta) => {
+  // The card tracks the pointer across its whole surface, so the lattice leans even over the labels.
+  useFrame((_, delta) => {
     const step = Math.min(delta, 0.05);
+    const cardPointer = pointer.current;
+    const targetX = cardPointer.active ? cardPointer.x : 0;
+    const targetY = cardPointer.active ? cardPointer.y : 0;
     if (group.current) {
       group.current.rotation.y += step * 0.08;
       group.current.rotation.x = THREE.MathUtils.lerp(
         group.current.rotation.x,
-        state.pointer.y * 0.18,
+        targetY * 0.18,
         0.05,
       );
       group.current.rotation.z = THREE.MathUtils.lerp(
         group.current.rotation.z,
-        state.pointer.x * 0.12,
+        targetX * 0.12,
         0.05,
       );
     }
@@ -115,7 +134,7 @@ function Lattice({ ink, accent }: { ink: string; accent: string }) {
   );
 }
 
-export default function HeroScene({ active, ink, accent }: HeroSceneProps) {
+export default function HeroScene({ active, ink, accent, pointer }: HeroSceneProps) {
   return (
     <Canvas
       camera={{ position: [0, 0, 7.8], fov: 42 }}
@@ -124,7 +143,7 @@ export default function HeroScene({ active, ink, accent }: HeroSceneProps) {
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       style={{ width: "100%", height: "100%" }}
     >
-      <Lattice ink={ink} accent={accent} />
+      <Lattice ink={ink} accent={accent} pointer={pointer} />
     </Canvas>
   );
 }

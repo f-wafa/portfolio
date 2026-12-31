@@ -1,5 +1,6 @@
 import { HeroVisual } from "@/components/hero-visual";
 import { Magnetic } from "@/components/magnetic";
+import { PlayfulHeadline } from "@/components/playful-headline";
 import { site } from "@/data/site";
 import { formatDate } from "@/lib/format";
 import { getGitHubData } from "@/lib/github";
@@ -31,18 +32,11 @@ export async function Hero() {
               </span>
             </p>
 
-            <h1
-              id="hero-title"
-              className="hero-mask mt-5 text-[clamp(2.9rem,min(6.4vw,9.2vh),5.75rem)] font-semibold leading-[0.95] tracking-[-0.05em] sm:mt-6"
-            >
-              <span style={{ "--arrive-delay": "90ms" } as React.CSSProperties}>
-                {site.hero.lead}
-                <em className="font-serif-italic text-[1.06em] font-normal tracking-[-0.015em] text-accent">
-                  {site.hero.accent}
-                </em>
-                {site.hero.tail}
-              </span>
-            </h1>
+            <PlayfulHeadline
+              lead={site.hero.lead}
+              accent={site.hero.accent}
+              tail={site.hero.tail}
+            />
 
             <p
               className="hero-arrive mt-6 max-w-[46ch] text-pretty text-[1.0625rem] leading-[1.65] text-muted sm:text-lg"

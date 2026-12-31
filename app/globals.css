@@ -225,7 +225,62 @@ body::before {
 }
 
 .hero-stage {
+  --spot-x: 82%;
+  --spot-y: 6%;
   isolation: isolate;
+}
+
+/* Dark mode keeps the stage flat at rest; the only glow is the pointer spotlight. */
+.dark .hero-stage {
+  --stage-glow: transparent;
+}
+
+.hero-stage::before,
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s var(--ease-out);
+}
+
+/* Soft light that follows the pointer across the stage. */
+.hero-stage::before {
+  z-index: 1;
+  background: radial-gradient(
+    circle 240px at var(--spot-x) var(--spot-y),
+    color-mix(in srgb, var(--stage-accent) 30%, transparent),
+    transparent 72%
+  );
+}
+
+/* The hairline rim catches the same light so the card edge reads with the spot. */
+.hero-stage::after {
+  z-index: 3;
+  padding: 1px;
+  background: radial-gradient(
+    circle 200px at var(--spot-x) var(--spot-y),
+    var(--stage-accent),
+    transparent 74%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.hero-stage[data-spotlight="true"]::before {
+  opacity: 0.9;
+}
+
+.hero-stage[data-spotlight="true"]::after {
+  opacity: 0.85;
 }
 
 /* Navbar: a tight centred index cluster that spreads outward on hover or keyboard focus. */
@@ -461,16 +516,45 @@ body::before {
   animation-delay: var(--arrive-delay, 0s);
 }
 
+/* The arrival mask clips the rising line, then releases room for letters to jump. */
 .hero-mask {
-  overflow: hidden;
+  clip-path: inset(-40% -15% 0 -15%);
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
+  animation: hero-mask-release 0.01s linear calc(var(--arrive-delay, 0s) + 0.64s) both;
 }
 
 .hero-mask > span {
   display: block;
   animation: hero-mask 0.64s var(--ease-out) both;
   animation-delay: var(--arrive-delay, 0s);
+}
+
+@keyframes hero-mask-release {
+  from {
+    clip-path: inset(-40% -15% 0 -15%);
+  }
+  to {
+    clip-path: inset(-40% -15% -40% -15%);
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero-letter {
+  display: inline-block;
+  transform-origin: 50% 85%;
+}
+
+.hero-letter-accent {
+  font-family: var(--font-instrument-italic), "Times New Roman", serif;
+  font-size: 1.06em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--accent);
 }
 
 @keyframes hero-arrive {
@@ -496,6 +580,11 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .hero-arrive,
   .hero-mask > span {
+    animation: none;
+  }
+
+  .hero-mask {
+    clip-path: none;
     animation: none;
   }
 }

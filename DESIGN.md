@@ -133,7 +133,9 @@ No drop shadows anywhere.
 ### Hero (`components/hero.tsx`, `components/hero-visual.tsx`)
 
 - Text column: mono meta line with a rust status dot before "Building in public"; masked display headline ("I build web things by _feel_."); muted subtitle; magnetic primary (rust, download arrow) and secondary (hairline outline, inverts on hover) actions.
-- Stage column (`HeroVisual`): themed inset card with 16px radius, faint drafting grid and a single top-right warm glow. Corner registration ticks, top mono bar (`WIRE LATTICE` / `FIG. 01`), square diagram area, footer bar separated by a stage hairline. The footer states `Pointer reactive` / `Motion paused` / `Static diagram` and holds the 44px pause/play control when WebGL motion is enabled.
+- Playable headline (`PlayfulHeadline`): each letter is its own inline-block. Only the letter directly under the pointer hops — hovering it (or tapping it on touch) lifts it with a slight rotation and squash (`560ms`, `cubic-bezier(0.32, 0.72, 0.35, 1)`); neighbours stay still. The accessible name stays the full sentence via `aria-label`; reduced motion disables the hops and the headline keeps its natural text flow. The arrival mask is a `clip-path` that releases after the entrance so jumping letters are never clipped, independent of hydration timing.
+- Stage column (`HeroVisual`): themed inset card with 16px radius, faint drafting grid, and a top-right warm glow in light mode only (dark mode rests flat with no base glow). Corner registration ticks, top mono bar (`WIRE LATTICE` / `FIG. 01`), square diagram area, footer bar separated by a stage hairline. The footer states `Pointer reactive` / `Motion paused` / `Static diagram` and holds the 44px pause/play control when WebGL motion is enabled.
+- Cursor highlight: fine-pointer movement across the whole card sets `--spot-x` / `--spot-y` and `data-spotlight="true"`; two pseudo-elements fade in a soft `--stage-accent` radial light (`::before`) and a matching 1px rim highlight masked to the border (`::after`) at the pointer position, fading back out on leave. The same card-level pointer drives the R3F lattice lean, which relaxes to centre when the card is left. Touch leaves the resting stage untouched.
 - Lattice drawing: SVG fallback renders with `--stage-ink` / `--stage-accent` (ink on cream in light, light lines on black in dark) and crossfades out over 700ms once the R3F canvas is ready. The R3F scene reads the same tokens and resyncs when the theme class changes. If the scene throws, `SceneErrorBoundary` reports back so the SVG fades in again and the footer returns to `Static diagram`. Existing capability gates stay: fine pointer, WebGL, no reduced-motion, no save-data, loaded after 900ms; off-screen and hidden tabs pause rendering.
 - Entrance choreography: stage `0ms` → meta `40ms` → headline `90ms` → subtitle `170ms` → actions `240ms`; `0.64s var(--ease-out)`.
 
@@ -170,11 +172,11 @@ No drop shadows anywhere.
 
 ## Motion
 
-- Signature: pointer-reactive lattice (WebGL when allowed, static SVG otherwise), the orbit cursor (circle planet + orbiting satellite on fine pointers), and the directional theme/screenshot reveal on project previews.
-- Supporting: navbar spread from centre; masked headline + staggered hero arrival.
+- Signature: pointer-reactive lattice (WebGL when allowed, static SVG otherwise) with cursor-tracked stage spotlight and rim, the orbit cursor (circle planet + orbiting satellite on fine pointers), and the directional theme/screenshot reveal on project previews.
+- Supporting: navbar spread from centre; masked headline + staggered hero arrival; the single hovered headline letter hops on hover and touch.
 - Quiet states: `press` scale, arrow shifts, row and button color transitions (`0.2-0.3s var(--ease-out)`), preview reveal `0.66s var(--ease-out)`.
 - Scrolling: Lenis inertial wheel/trackpad glide (`lerp 0.075`) on fine pointers; touch stays native. Same-page hash anchors glide over `1.05s` with the sticky header offset, or jump instantly when `scroll-behavior: auto`. Nested scroll boxes keep their own scroll.
-- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the orbit cursor is not started and the native cursor stays; the nav spread applies instantly instead of animating; Lenis is not created; previews still switch state on hover/focus but without the circular sweep.
+- Reduced motion: all transitions/animations collapse to `0.01ms`; entrance elements render in place; WebGL scene is skipped; the orbit cursor is not started and the native cursor stays; the nav spread applies instantly instead of animating; Lenis is not created; previews still switch state on hover/focus but without the circular sweep; headline letters do not hop.
 - No parallax scrolling, no horizontal pinning, no route wipes, no text scramble. The custom cursor only exists on fine pointers and never replaces the I-beam inside text fields.
 
 ## Do's and Don'ts
@@ -193,7 +195,7 @@ No drop shadows anywhere.
 - Don't bold serif display, add a fourth surface family, or scatter rust fills across the page.
 - Don't make two solid accent surfaces visible in one viewport.
 - Don't let the lattice become decorative wallpaper behind text; it lives inside its stage.
-- Don't add hover effects beyond the encoded ones (nav spread, row fill, arrow shift, press states, directional preview reveal, orbit expand on previews).
+- Don't add hover effects beyond the encoded ones (nav spread, row fill, arrow shift, press states, directional preview reveal, orbit expand on previews, hero card spotlight, headline letter hops).
 
 ## Implementation map
 
@@ -204,7 +206,8 @@ No drop shadows anywhere.
 | `components/site-header.tsx`          | Three-zone header, centered spreading nav, mobile drawer, progress bar                         |
 | `components/smooth-scroll.tsx`        | Inertial wheel glide, hash-anchor easing, route-change scroll reset                            |
 | `components/hero.tsx`                 | Split hero, CTAs, Now strip                                                                    |
-| `components/hero-visual.tsx`          | Stage chrome, capability gates, crossfade between canvas and SVG, pause control                |
+| `components/playful-headline.tsx`     | Per-letter playable headline, single-letter hop, accessible label                              |
+| `components/hero-visual.tsx`          | Stage chrome, capability gates, crossfade between canvas and SVG, pause control, spotlight     |
 | `components/lattice-svg.tsx`          | Static fallback diagram using stage tokens                                                     |
 | `components/hero-scene.tsx`           | R3F orbit/pointer lean reading stage tokens                                                    |
 | `components/scene-error-boundary.tsx` | Reports a scene failure so the SVG fallback returns                                            |
