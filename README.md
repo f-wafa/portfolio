@@ -65,10 +65,10 @@ Unknown note slugs return a real 404 page.
 ## Content and data
 
 All copy lives in typed modules under `data/`; components do not own identity, project, tool, note,
-or contact text. The screenshots in `public/shots/` are captured from the projects themselves: light
-and dark themes for the web apps, and the canvas plus board view for Taskvas. The PDF in `public/cv/`
-is the owner's real CV. There are no invented testimonials, awards, customers, or performance
-claims.
+or contact text. The screenshots in `public/shots/` are captured from the projects themselves in
+their light and dark themes, including Taskvas's canvas view from its own repository. The PDF in
+`public/cv/` is the owner's real CV. There are no invented testimonials, awards, customers, or
+performance claims.
 
 ### GitHub data
 

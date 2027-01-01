@@ -625,10 +625,8 @@ body::before {
   transition: transform 0.6s var(--ease-out);
 }
 
-.shot-base-primary,
 .shot-base-light,
-.shot-flip-dark,
-.shot-flip-gallery {
+.shot-flip-dark {
   display: block;
 }
 

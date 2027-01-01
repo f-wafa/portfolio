@@ -141,9 +141,9 @@ No drop shadows anywhere.
 
 ### Project previews (`components/project-shot.tsx`, `data/projects.ts`)
 
-- Each project owns a typed `preview`: web projects carry `kind: "themes"` with separate `light` and `dark` screenshots in `public/shots/`; the npm project (Taskvas) carries `kind: "gallery"` with the canvas as primary and the board as the alternate screenshot.
-- At rest, a web preview always matches the portfolio theme via `.dark` CSS rules, so flipping the site theme flips every preview with no hydration flash. The alternate theme sits on top as a clipped layer.
-- On pointer enter, the alternate view is revealed with `clip-path: circle(radius at x y)` growing from the exact pointer position (`--shot-x`, `--shot-y`, `--shot-r`); on leave it collapses toward the exit point (`0.66s var(--ease-out)`). Keyboard focus reveals from the centre and blur restores the base view. Taskvas follows the same reveal but swaps canvas for board, independent of theme.
+- Each project owns a typed `preview` with separate `light` and `dark` screenshots in `public/shots/`. All four previews are themed captures of the project's own home view: Taskvas uses the canvas view in both themes from its repo's `assets/screenshots/canvas-light.png` and `canvas.png`.
+- At rest, every preview always matches the portfolio theme via `.dark` CSS rules, so flipping the site theme flips every preview with no hydration flash. The alternate theme sits on top as a clipped layer.
+- On pointer enter, the alternate theme is revealed with `clip-path: circle(radius at x y)` growing from the exact pointer position (`--shot-x`, `--shot-y`, `--shot-r`); on leave it collapses toward the exit point (`0.66s var(--ease-out)`). Keyboard focus reveals from the centre and blur restores the base view.
 - Alternate states start loading about one screen before a card arrives on fine pointers, so the first hover never waits on the network. Touch and keyboard users keep the matching base theme; no hover is required to read a card.
 - The browser-chrome strip, halftone `.shot-veil`, hairline border, and 600ms scale on hover stay as before. The veil fades on hover/focus so the revealed screenshot reads cleanly.
 
@@ -211,6 +211,6 @@ No drop shadows anywhere.
 | `components/lattice-svg.tsx`          | Static fallback diagram using stage tokens                                                     |
 | `components/hero-scene.tsx`           | R3F orbit/pointer lean reading stage tokens                                                    |
 | `components/scene-error-boundary.tsx` | Reports a scene failure so the SVG fallback returns                                            |
-| `components/project-shot.tsx`         | Themed/gallery preview layers, directional clip-path reveal, alternate-state preload           |
+| `components/project-shot.tsx`         | Theme preview layers, directional clip-path reveal, alternate-theme preload                    |
 | `components/orbit-trail.tsx`          | Fine-pointer circle cursor + orbit, native cursor toggle, interactive/preview growth           |
 | `app/links/page.tsx`                  | Link hub stack, groups, Currently panel, footer                                                |

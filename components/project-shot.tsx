@@ -132,7 +132,6 @@ export function ProjectShot({ preview }: { preview: ProjectPreview }) {
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       aria-label={preview.hrefLabel}
-      data-preview-kind={preview.kind}
       data-preview-active={active ? "true" : "false"}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
@@ -162,38 +161,20 @@ export function ProjectShot({ preview }: { preview: ProjectPreview }) {
         ref={frameRef}
         className="relative block aspect-[4/3] overflow-hidden bg-paper lg:aspect-[16/10]"
       >
-        {preview.kind === "themes" ? (
-          <>
-            <ShotImage image={preview.light} loading={baseLoading} className="shot-base-light" />
-            <ShotImage image={preview.dark} loading={baseLoading} className="shot-base-dark" />
-            <ShotImage
-              image={preview.dark}
-              loading={flipLoading}
-              className="shot-flip shot-flip-dark"
-              decorative
-            />
-            <ShotImage
-              image={preview.light}
-              loading={flipLoading}
-              className="shot-flip shot-flip-light"
-              decorative
-            />
-          </>
-        ) : (
-          <>
-            <ShotImage
-              image={preview.primary}
-              loading={baseLoading}
-              className="shot-base-primary"
-            />
-            <ShotImage
-              image={preview.alternate}
-              loading={flipLoading}
-              className="shot-flip shot-flip-gallery"
-              decorative
-            />
-          </>
-        )}
+        <ShotImage image={preview.light} loading={baseLoading} className="shot-base-light" />
+        <ShotImage image={preview.dark} loading={baseLoading} className="shot-base-dark" />
+        <ShotImage
+          image={preview.dark}
+          loading={flipLoading}
+          className="shot-flip shot-flip-dark"
+          decorative
+        />
+        <ShotImage
+          image={preview.light}
+          loading={flipLoading}
+          className="shot-flip shot-flip-light"
+          decorative
+        />
         <span aria-hidden="true" className="shot-veil" />
       </span>
     </a>

@@ -238,11 +238,22 @@ async function overflowAt(page, width) {
 
   // Project previews + orbit trail
   const previews = page.locator(".project-shot");
+  const previewShapes = await previews.evaluateAll((anchors) =>
+    anchors.map((anchor) => {
+      const layers = [...anchor.querySelectorAll("img.shot-layer")];
+      const sources = layers.map((img) => img.getAttribute("src") ?? "");
+      return {
+        layers: layers.length,
+        light: sources.filter((src) => src.includes("light")).length,
+        dark: sources.filter((src) => src.includes("dark")).length,
+      };
+    }),
+  );
   check(
-    "project previews expose themed and gallery states",
-    (await previews.count()) === 4 &&
-      (await page.locator('.project-shot[data-preview-kind="themes"]').count()) === 3 &&
-      (await page.locator('.project-shot[data-preview-kind="gallery"]').count()) === 1,
+    "project previews expose light and dark layers for every project",
+    previewShapes.length === 4 &&
+      previewShapes.every((shape) => shape.layers === 4 && shape.light === 2 && shape.dark === 2),
+    JSON.stringify(previewShapes),
   );
   const firstShot = previews.first();
   await firstShot.scrollIntoViewIfNeeded();

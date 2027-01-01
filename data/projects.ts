@@ -5,21 +5,12 @@ export type ProjectPreviewImage = {
   height: number;
 };
 
-export type ProjectPreview =
-  | {
-      kind: "themes";
-      href: string;
-      hrefLabel: string;
-      light: ProjectPreviewImage;
-      dark: ProjectPreviewImage;
-    }
-  | {
-      kind: "gallery";
-      href: string;
-      hrefLabel: string;
-      primary: ProjectPreviewImage;
-      alternate: ProjectPreviewImage;
-    };
+export type ProjectPreview = {
+  href: string;
+  hrefLabel: string;
+  light: ProjectPreviewImage;
+  dark: ProjectPreviewImage;
+};
 
 export type Project = {
   slug: string;
@@ -55,7 +46,6 @@ export const projects: Project[] = [
     liveLabel: "This page",
     caseStudy: "/work/portfolio",
     preview: {
-      kind: "themes",
       href: "https://github.com/f-wafa/portfolio",
       hrefLabel: "Open the portfolio repository on GitHub",
       light: {
@@ -88,7 +78,6 @@ export const projects: Project[] = [
     liveLabel: "Live tool",
     caseStudy: "/work/code-to-snippet",
     preview: {
-      kind: "themes",
       href: "https://f-wafa.github.io/code-to-snippet",
       hrefLabel: "Open Code to Snippet",
       light: {
@@ -122,18 +111,17 @@ export const projects: Project[] = [
     liveLabel: "npm package",
     caseStudy: "/work/taskvas",
     preview: {
-      kind: "gallery",
       href: "https://github.com/f-wafa/taskvas",
       hrefLabel: "Open the Taskvas repository on GitHub",
-      primary: {
-        src: "/shots/taskvas-canvas.webp",
-        alt: "Taskvas canvas with live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project.",
+      light: {
+        src: "/shots/taskvas-light.webp",
+        alt: "Taskvas canvas in its light theme: live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project on a warm paper cutting-mat stage.",
         width: 1440,
         height: 900,
       },
-      alternate: {
-        src: "/shots/taskvas-board.webp",
-        alt: "Taskvas board for the Mira Ceramics demo project: To do, Doing, Done, and Blocked columns with task cards and prototype thumbnails.",
+      dark: {
+        src: "/shots/taskvas-dark.webp",
+        alt: "Taskvas canvas in its dark theme: live Desktop, Tablet, and Mobile prototype frames for the Mira Ceramics demo project on a dark cutting-mat stage.",
         width: 1440,
         height: 900,
       },
@@ -155,7 +143,6 @@ export const projects: Project[] = [
     liveLabel: "Live tool",
     caseStudy: "/work/recall",
     preview: {
-      kind: "themes",
       href: "https://f-wafa.github.io/recall/",
       hrefLabel: "Open Recall",
       light: {
