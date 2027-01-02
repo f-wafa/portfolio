@@ -123,3 +123,5 @@ budget. Read it before changing the visual system.
 
 Project screenshots and the CV are the owner's own published assets. Typography is served through
 `next/font` from Google Fonts: Plus Jakarta Sans, JetBrains Mono, and Instrument Serif.
+
+<!-- hi -->
